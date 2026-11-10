@@ -25,6 +25,7 @@ import {
   ShieldAlert,
   Twitter,
 } from "lucide-react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -48,6 +49,13 @@ export default function IdeaDetail() {
     api.profiles.byUsername,
     data ? { username: data.author.username } : "skip",
   );
+
+  const ideaId = data?.idea._id;
+  useEffect(() => {
+    if (ideaId && window.location.hash === "#discussion") {
+      document.getElementById("discussion")?.scrollIntoView({ block: "start" });
+    }
+  }, [ideaId]);
 
   if (data === undefined) {
     return (

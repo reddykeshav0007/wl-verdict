@@ -28,11 +28,15 @@ export const create = mutation({
         ? ctx.db.normalizeId("comments", args.targetId)
         : null;
 
-    if (args.targetType === "idea" && !ideaId) {
-      throw new ConvexError("That idea no longer exists.");
+    if (args.targetType === "idea") {
+      if (!ideaId || !(await ctx.db.get(ideaId))) {
+        throw new ConvexError("That idea no longer exists.");
+      }
     }
-    if (args.targetType === "comment" && !commentId) {
-      throw new ConvexError("That comment no longer exists.");
+    if (args.targetType === "comment") {
+      if (!commentId || !(await ctx.db.get(commentId))) {
+        throw new ConvexError("That comment no longer exists.");
+      }
     }
 
     const details = args.details ? cleanText(args.details) : "";

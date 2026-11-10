@@ -13,7 +13,7 @@ import { formatCount, formatDate, splitPercentages } from "@/lib/format";
 import { usePageMeta } from "@/lib/seo";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowUpRight, EyeOff, Loader2, PenLine } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
@@ -185,6 +185,12 @@ export default function Dashboard() {
   const { profile, isLoading: profileLoading } = useProfile();
   const { votes } = useMyVotes();
   const ideas = useQuery(api.ideas.mine);
+
+  useEffect(() => {
+    if (profile && window.location.hash === "#profile") {
+      document.getElementById("profile")?.scrollIntoView({ block: "start" });
+    }
+  }, [profile]);
 
   const published = (ideas ?? []).filter((idea) => idea.status === "published");
   const wVotes = (ideas ?? []).reduce((sum, idea) => sum + idea.wVotes, 0);

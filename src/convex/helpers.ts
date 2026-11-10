@@ -89,19 +89,10 @@ export async function decorateWithAuthors<T extends { userId: Id<"users"> }>(
   );
 }
 
-/** Global counters. Missing until the first write. */
-export async function readStats(ctx: Ctx) {
-  const stats = await ctx.db
-    .query("stats")
-    .withIndex("by_key", (q) => q.eq("key", "global"))
-    .unique();
-  return {
-    ideaCount: stats?.ideaCount ?? 0,
-    voteCount: stats?.voteCount ?? 0,
-    commentCount: stats?.commentCount ?? 0,
-  };
-}
-
+/**
+ * Global counters. `.first()` rather than `.unique()`: if two first-ever
+ * mutations race, a duplicate counter row must not break every feed read.
+ */
 export async function bumpStats(
   ctx: MutationCtx,
   delta: Partial<{ ideas: number; votes: number; comments: number }>,
@@ -109,7 +100,7 @@ export async function bumpStats(
   const stats = await ctx.db
     .query("stats")
     .withIndex("by_key", (q) => q.eq("key", "global"))
-    .unique();
+    .first();
   const next = {
     ideaCount: Math.max(0, (stats?.ideaCount ?? 0) + (delta.ideas ?? 0)),
     voteCount: Math.max(0, (stats?.voteCount ?? 0) + (delta.votes ?? 0)),

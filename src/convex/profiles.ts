@@ -5,6 +5,7 @@ import { getProfileForUser, getViewerId, requireViewerId } from "./helpers";
 import {
   assertUsername,
   cleanText,
+  isReservedUsername,
   normalizeOptionalUrl,
   randomSuffix,
   requireLength,
@@ -52,7 +53,10 @@ export const ensure = mutation({
     if (existing) return existing;
 
     const user = await ctx.db.get(userId);
-    const base = usernameBase(user);
+    const rawBase = usernameBase(user);
+    // Auto-generated handles may collide with route/reserved words; nudge them
+    // rather than failing profile creation for someone called "Admin".
+    const base = isReservedUsername(rawBase) ? `${rawBase}_` : rawBase;
     const username = await uniqueUsername(ctx, base);
     const displayName =
       user?.name?.trim().slice(0, 40) ||

@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/lib/seo";
 import { useQuery } from "convex/react";
 import { ArrowUpRight, Loader2, Search as SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 export default function Search() {
@@ -15,6 +15,11 @@ export default function Search() {
   const [input, setInput] = useState(term);
   const { isAuthenticated } = useAuth();
   const ready = term.length >= 2;
+
+  // Keep the field in sync with browser back/forward navigation.
+  useEffect(() => {
+    setInput(term);
+  }, [term]);
 
   const ideas = useQuery(
     api.ideas.search,

@@ -55,6 +55,10 @@ export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase().replace(/^@/, "");
 }
 
+export function isReservedUsername(raw: string): boolean {
+  return RESERVED_USERNAMES.has(normalizeUsername(raw));
+}
+
 export function assertUsername(raw: string): string {
   const username = normalizeUsername(raw);
   if (!USERNAME_PATTERN.test(username)) {

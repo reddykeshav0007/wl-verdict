@@ -9,8 +9,20 @@ export function AppShell() {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [location.pathname]);
+    // Deep links (e.g. /dashboard#profile) scroll to the section once the
+    // lazy route has painted; otherwise start at the top of the new page.
+    const timer = window.setTimeout(() => {
+      const target = location.hash
+        ? document.getElementById(location.hash.slice(1))
+        : null;
+      if (target) {
+        target.scrollIntoView({ behavior: "instant", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, location.hash]);
 
   return (
     <div className="flex min-h-screen flex-col">

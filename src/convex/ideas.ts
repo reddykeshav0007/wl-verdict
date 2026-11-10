@@ -287,7 +287,7 @@ export const communityStats = query({
     const stats = await ctx.db
       .query("stats")
       .withIndex("by_key", (q) => q.eq("key", "global"))
-      .unique();
+      .first();
     return {
       ideas: stats?.ideaCount ?? 0,
       votes: stats?.voteCount ?? 0,

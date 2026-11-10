@@ -4,6 +4,7 @@ import {
   authorForUser,
   bumpStats,
   getViewer,
+  getViewerId,
   requireViewerId,
 } from "./helpers";
 import { cleanText, requireLength } from "./validation";
@@ -17,6 +18,14 @@ export const list = query({
   handler: async (ctx, args) => {
     const idea = await ctx.db.get(args.ideaId);
     if (!idea) return [];
+
+    // Hidden ideas are not public, so neither are their threads.
+    if (idea.status !== "published") {
+      const viewerId = await getViewerId(ctx);
+      const viewer = viewerId ? await ctx.db.get(viewerId) : null;
+      if (viewerId !== idea.userId && viewer?.role !== "admin") return [];
+    }
+
     const comments = await ctx.db
       .query("comments")
       .withIndex("by_idea", (q) => q.eq("ideaId", args.ideaId))

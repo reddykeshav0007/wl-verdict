@@ -1,0 +1,17 @@
+{
+  "name": "W/L — Every idea gets a verdict",
+  "short_name": "W/L",
+  "description": "Pitch a startup idea. Let the internet decide if it's a W or an L.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#1d1c18",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

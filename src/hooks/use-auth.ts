@@ -1,6 +1,6 @@
-import { useClerkAuthShape } from "@/hooks/use-clerk-auth";
+import { type ClerkBackedAuthShape, useClerkAuthShape } from "@/hooks/use-clerk-auth";
 
-export function useAuth() {
+export function useAuth(): ClerkBackedAuthShape {
   const clerkAuth = useClerkAuthShape();
 
   return {

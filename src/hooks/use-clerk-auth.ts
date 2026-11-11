@@ -1,4 +1,4 @@
-import { type UseAuthReturn, useAuth as useClerkAuthReact } from "@clerk/clerk-react";
+import { useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { useCallback, useMemo } from "react";
 
 export type ClerkBackedAuthShape = {
@@ -12,7 +12,7 @@ export type ClerkBackedAuthShape = {
     role: string | null | undefined;
     username?: string | null | undefined;
   };
-  signOut: UseAuthReturn["signOut"];
+  signOut: () => Promise<void>;
   signIn: (args: {
     emailAddressId?: string;
     strategy?: string;
@@ -21,50 +21,96 @@ export type ClerkBackedAuthShape = {
   fetchConvexToken: (args: { forceRefreshToken: boolean }) => Promise<string | null>;
 };
 
-function buildClerkUser(clerk: UseAuthReturn["user"]): ClerkBackedAuthShape["user"] | null {
-  if (!clerk) return null;
-  return {
-    _id: clerk.id,
-    email: clerk.emailAddresses.find(
-      ({ verification }) => verification.status === "verified",
-    )?.emailAddress ??
-      clerk.emailAddresses[0]?.emailAddress ??
-      null,
-    name: [clerk.firstName, clerk.lastName]
-      .filter(Boolean)
-      .join(" ") || null,
-    image: clerk.imageUrl,
+type ClerkInstalledUser = {
+  userId?: string;
+  id?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  username?: string | null;
+  imageUrl?: string | null;
+  emailAddresses?: readonly ClerkInstalledEmailAddress[];
+  roles?: { roles: readonly string[] };
+  createdAt?: number;
+  updatedAt?: number;
+};
+
+type ClerkInstalledEmailAddress = {
+  id: string;
+  emailAddress: string;
+  verification: {
+    status: "verified" | "pending" | "sent" | "failed";
+  };
+};
+
+function buildUserFromClerk(
+  clerkUser: ClerkInstalledUser | null,
+): ClerkBackedAuthShape["user"] {
+  const empty = {
+    _id: undefined,
+    email: null,
+    name: null,
+    image: null,
     role: null,
-    username: clerk.username,
+    username: null,
+  };
+
+  if (!clerkUser) return empty;
+
+  const emailAddresses = clerkUser.emailAddresses ?? [];
+  const allEmails = emailAddresses.map((ea) => ea.emailAddress.toLowerCase());
+  const verifiedEmail = emailAddresses
+    .filter((ea) => ea.verification.status === "verified")
+    .map((ea) => ea.emailAddress.toLowerCase())
+    .sort()[0] ?? null;
+
+  const nameParts = [
+    clerkUser.firstName?.trim() ?? null,
+    clerkUser.lastName?.trim() ?? null,
+  ].filter(Boolean);
+  const name = nameParts.length ? nameParts.join(" ") : null;
+
+  return {
+    _id: clerkUser.userId ?? clerkUser.id,
+    email: verifiedEmail ?? (allEmails[0] ?? null),
+    name,
+    image: clerkUser.imageUrl ?? null,
+    role: null,
+    username: clerkUser.username ?? null,
   };
 }
 
 export function useClerkAuthShape(): ClerkBackedAuthShape {
-  const clerk: UseAuthReturn = useClerkAuthReact();
+  const clerk = useClerkAuth();
+  const clerkAny = clerk as unknown as {
+    user?: ClerkInstalledUser | null;
+    isLoaded: boolean;
+    isSignedIn: boolean;
+    signOut: () => Promise<void>;
+    getToken: (args: { template?: string; skipCache?: boolean }) => Promise<string | null>;
+    createEmailLink: (args: { emailAddressId: string }) => Promise<string>;
+  };
 
-  const user = useMemo<ClerkBackedAuthShape["user"] | null>(
-    () => buildClerkUser(clerk.user),
-    [clerk.user],
+  const user = useMemo<ClerkBackedAuthShape["user"]>(
+    () => buildUserFromClerk(clerkAny.user ?? null),
+    [clerkAny.user],
   );
 
   const signIn = useCallback<ClerkBackedAuthShape["signIn"]>(
     async (args) => {
-      await clerk.createEmailLink({
-        emailAddressId: args.emailAddressId ?? "",
-      });
+      if (args.emailAddressId) {
+        await clerkAny.createEmailLink({ emailAddressId: args.emailAddressId });
+      }
       if (args.strategy && args.code) {
-        await clerk.createEmailLink({
-          emailAddressId: args.emailAddressId ?? "",
-        });
+        await clerkAny.createEmailLink({ emailAddressId: args.emailAddressId ?? "" });
       }
     },
-    [clerk, clerk.createEmailLink],
+    [clerkAny],
   );
 
   const fetchConvexToken = useCallback(
     async (args: { forceRefreshToken: boolean }): Promise<string | null> => {
       try {
-        return await clerk.getToken({
+        return await clerkAny.getToken({
           template: "convex",
           skipCache: args.forceRefreshToken,
         });
@@ -72,30 +118,23 @@ export function useClerkAuthShape(): ClerkBackedAuthShape {
         return null;
       }
     },
-    [clerk.getToken],
+    [clerkAny.getToken],
   );
 
   return useMemo<ClerkBackedAuthShape>(
     () => ({
-      isLoading: clerk.isLoaded === false,
-      isAuthenticated: clerk.isSignedIn === true,
-      user: user ?? {
-        _id: undefined,
-        email: null,
-        name: null,
-        image: null,
-        role: null,
-        username: null,
-      },
-      signOut: clerk.signOut,
+      isLoading: clerkAny.isLoaded === false,
+      isAuthenticated: clerkAny.isSignedIn === true,
+      user,
+      signOut: clerkAny.signOut,
       signIn,
       fetchConvexToken,
     }),
     [
-      clerk.isLoaded,
-      clerk.isSignedIn,
+      clerkAny.isLoaded,
+      clerkAny.isSignedIn,
       user,
-      clerk.signOut,
+      clerkAny.signOut,
       signIn,
       fetchConvexToken,
     ],

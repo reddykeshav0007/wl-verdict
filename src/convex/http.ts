@@ -15,7 +15,9 @@ const STATIC_PATHS = [
   "/",
   "/trending",
   "/new",
-  "/controversial",
+  "/featured",
+  "/top-w",
+  "/top-l",
   "/search",
 ];
 

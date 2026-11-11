@@ -93,11 +93,14 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
-    onSelect(api)
+    // Read the initial scroll state after Embla has mounted; doing it in the
+    // effect body would trigger a cascading render.
+    const frame = window.requestAnimationFrame(() => onSelect(api))
     api.on("reInit", onSelect)
     api.on("select", onSelect)
 
     return () => {
+      window.cancelAnimationFrame(frame)
       api?.off("select", onSelect)
     }
   }, [api, onSelect])

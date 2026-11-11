@@ -130,10 +130,9 @@ createRoot(document.getElementById("root")!).render(
                   element={<FeedPage sort="trending" />}
                 />
                 <Route path="/new" element={<FeedPage sort="new" />} />
-                <Route
-                  path="/controversial"
-                  element={<FeedPage sort="controversial" />}
-                />
+                <Route path="/featured" element={<FeedPage sort="featured" />} />
+                <Route path="/top-w" element={<FeedPage sort="topW" />} />
+                <Route path="/top-l" element={<FeedPage sort="topL" />} />
                 <Route path="/idea/:slug" element={<IdeaDetail />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/profile/:username" element={<ProfilePage />} />

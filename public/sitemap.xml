@@ -16,7 +16,17 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://wl.online/controversial</loc>
+    <loc>https://wl.online/featured</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://wl.online/top-w</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://wl.online/top-l</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

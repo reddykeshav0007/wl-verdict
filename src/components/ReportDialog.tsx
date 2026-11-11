@@ -80,15 +80,18 @@ export function ReportDialog({
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <Flag className="size-3.5" aria-hidden="true" />
           {label}
         </button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-border bg-card shadow-none sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[3px] border-border bg-card shadow-none sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-[26px] font-normal leading-tight tracking-[-0.01em]">
+          <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            Moderation
+          </p>
+          <DialogTitle className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.04em]">
             Report {targetType === "idea" ? "this idea" : "this comment"}
           </DialogTitle>
           <DialogDescription>
@@ -106,7 +109,7 @@ export function ReportDialog({
                 aria-pressed={active}
                 onClick={() => setReason(option.value)}
                 className={cn(
-                  "flex items-center justify-between rounded-md border px-3 py-2.5 text-left text-[13px] transition-colors",
+                  "flex items-center justify-between border px-3 py-2.5 text-left text-[12.5px] transition-colors",
                   active
                     ? "border-foreground/25 bg-secondary text-foreground"
                     : "border-border text-muted-foreground hover:border-foreground/20 hover:text-foreground",
@@ -115,7 +118,7 @@ export function ReportDialog({
                 {option.label}
                 <span
                   className={cn(
-                    "size-2 rounded-full border",
+                    "size-2 border",
                     active ? "border-foreground bg-foreground" : "border-input",
                   )}
                   aria-hidden="true"

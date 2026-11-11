@@ -22,11 +22,15 @@ export function VoteButtons({
   wVotes,
   lVotes,
   layout = "row",
+  compact = false,
+  tone = "light",
 }: {
   ideaId: Id<"ideas">;
   wVotes: number;
   lVotes: number;
   layout?: "row" | "stack";
+  compact?: boolean;
+  tone?: "light" | "dark";
 }) {
   const { isAuthenticated } = useAuth();
   const { voteFor } = useMyVotes();
@@ -38,6 +42,7 @@ export function VoteButtons({
   const [announcement, setAnnouncement] = useState("");
 
   const current = voteFor(ideaId);
+  const dark = tone === "dark";
 
   const vote = async (voteType: VoteType) => {
     if (!isAuthenticated) {
@@ -65,62 +70,110 @@ export function VoteButtons({
 
   const total = wVotes + lVotes;
 
-  const buttonClass = (type: VoteType) =>
-    cn(
-      "group/vote relative inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-3 text-[12px] transition-colors duration-200 disabled:opacity-70",
-      layout === "stack" && "h-10 w-full px-4 text-[13px]",
-      current === type
-        ? type === "W"
-          ? "border-win/40 bg-win-soft text-win"
-          : "border-lose/40 bg-lose-soft text-lose"
+  const buttonClass = (type: VoteType) => {
+    const selected = current === type;
+    if (selected) {
+      return type === "W"
+        ? "border-win bg-win text-white"
+        : "border-lose bg-lose text-white";
+    }
+    if (compact) {
+      return cn(
+        "border bg-transparent",
+        dark
+          ? "border-ivory/20 text-ivory/60 hover:border-ivory/55 hover:text-ivory"
+          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+        type === "W"
+          ? "hover:border-win/60 hover:text-win"
+          : "hover:border-lose/60 hover:text-lose",
+      );
+    }
+    return cn(
+      dark
+        ? "border-ivory/20 bg-transparent text-ivory/65 hover:border-ivory/45 hover:text-ivory"
         : "border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground",
+      type === "W"
+        ? "hover:border-win/45 hover:text-win"
+        : "hover:border-lose/45 hover:text-lose",
     );
+  };
 
   return (
     <div
       className={cn(
-        "flex gap-2",
+        "flex",
+        compact ? "gap-1.5" : "gap-2",
         layout === "stack" ? "flex-col" : "flex-row",
       )}
+      role="group"
+      aria-label="Cast your verdict"
     >
       <motion.button
         type="button"
-        whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => vote("W")}
         aria-pressed={current === "W"}
         aria-label="Vote W — It's a W"
+        title="Vote W — build it"
         disabled={pending !== null}
-        className={buttonClass("W")}
+        className={cn(
+          "group/vote relative inline-flex items-center justify-center border font-medium transition-[background-color,border-color,color] duration-200 disabled:opacity-65",
+          compact
+            ? "h-10 min-w-[44px] px-2 font-display text-[13px] font-bold sm:h-8 sm:min-w-[34px]"
+            : "h-10 gap-2 px-3.5 text-[12px]",
+          layout === "stack" && !compact && "h-11 w-full justify-start px-4 text-[13px]",
+          buttonClass("W"),
+        )}
       >
         {pending === "W" ? (
           <Loader2 className="size-3.5 animate-spin" />
         ) : (
-          <span className="font-semibold tracking-wide">W</span>
+          <span className="font-display text-[14px] font-bold tracking-[0.02em]">
+            W
+          </span>
         )}
-        <span aria-hidden="true" className="opacity-35">
-          —
-        </span>
-        <span>It&apos;s a W</span>
+        {!compact && (
+          <>
+            <span aria-hidden="true" className="opacity-30">
+              /
+            </span>
+            <span>It&apos;s a W</span>
+          </>
+        )}
       </motion.button>
 
       <motion.button
         type="button"
-        whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => vote("L")}
         aria-pressed={current === "L"}
         aria-label="Vote L — It's an L"
+        title="Vote L — leave it"
         disabled={pending !== null}
-        className={buttonClass("L")}
+        className={cn(
+          "group/vote relative inline-flex items-center justify-center border font-medium transition-[background-color,border-color,color] duration-200 disabled:opacity-65",
+          compact
+            ? "h-10 min-w-[44px] px-2 font-display text-[13px] font-bold sm:h-8 sm:min-w-[34px]"
+            : "h-10 gap-2 px-3.5 text-[12px]",
+          layout === "stack" && !compact && "h-11 w-full justify-start px-4 text-[13px]",
+          buttonClass("L"),
+        )}
       >
         {pending === "L" ? (
           <Loader2 className="size-3.5 animate-spin" />
         ) : (
-          <span className="font-semibold tracking-wide">L</span>
+          <span className="font-display text-[14px] font-bold tracking-[0.02em]">
+            L
+          </span>
         )}
-        <span aria-hidden="true" className="opacity-35">
-          —
-        </span>
-        <span>It&apos;s an L</span>
+        {!compact && (
+          <>
+            <span aria-hidden="true" className="opacity-30">
+              /
+            </span>
+            <span>It&apos;s an L</span>
+          </>
+        )}
       </motion.button>
 
       <span className="sr-only" aria-live="polite">

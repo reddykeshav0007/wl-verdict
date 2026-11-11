@@ -39,6 +39,9 @@ create table if not exists public.ideas (
   website_url text,
   status text not null default 'published'
     check (status in ('published', 'hidden', 'removed')),
+  -- Editorial featuring is admin-controlled. The timestamp orders the shelf.
+  featured boolean not null default false,
+  featured_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -48,6 +51,9 @@ create index if not exists ideas_status_created_idx
 create index if not exists ideas_category_status_created_idx
   on public.ideas (category, status, created_at desc);
 create index if not exists ideas_user_idx on public.ideas (user_id, created_at desc);
+create index if not exists ideas_featured_at_idx
+  on public.ideas (featured_at desc)
+  where featured = true;
 create index if not exists ideas_search_idx on public.ideas
   using gin (to_tsvector('english', title || ' ' || short_description || ' ' || description));
 

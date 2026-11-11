@@ -21,10 +21,10 @@ import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowUpRight,
   LayoutDashboard,
   LogOut,
   Menu,
-  Plus,
   Search,
   Shield,
   User,
@@ -34,10 +34,11 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 const NAV = [
-  { href: "/", label: "Explore" },
-  { href: "/trending", label: "Trending" },
-  { href: "/new", label: "New" },
-  { href: "/controversial", label: "Controversial" },
+  { href: "/trending", label: "Trending", index: "01" },
+  { href: "/new", label: "New", index: "02" },
+  { href: "/featured", label: "Featured", index: "03" },
+  { href: "/top-w", label: "Top W", index: "04" },
+  { href: "/top-l", label: "Top L", index: "05" },
 ];
 
 function Avatar({
@@ -49,7 +50,7 @@ function Avatar({
   image?: string;
   size?: "sm" | "md";
 }) {
-  const dimension = size === "sm" ? "size-8 text-[11px]" : "size-10 text-xs";
+  const dimension = size === "sm" ? "size-8 text-[10px]" : "size-10 text-xs";
   if (image) {
     return (
       <img
@@ -65,7 +66,7 @@ function Avatar({
   return (
     <span
       className={cn(
-        "grid place-items-center rounded-full border border-border bg-secondary font-medium tracking-wide text-secondary-foreground",
+        "grid place-items-center rounded-full border border-border bg-secondary font-semibold tracking-[0.04em] text-secondary-foreground",
         dimension,
       )}
       aria-hidden="true"
@@ -120,28 +121,42 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-5 sm:px-8">
+      <div className="border-b border-border/70 bg-paper-deep/65">
+        <div className="mx-auto flex h-7 w-full max-w-[1240px] items-center justify-between px-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:px-8">
+          <span>The verdict ledger</span>
+          <span className="hidden sm:block">Pitch it. Let the internet decide.</span>
+          <span>Vol. I · 2026</span>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1240px] items-center gap-6 px-5 sm:px-8">
           <Link
             to="/"
-            className="group -ml-1 shrink-0 px-1 py-2"
+            className="group -ml-1 flex shrink-0 items-center gap-3 px-1 py-2"
             aria-label="W/L — home"
           >
-            <Brand className="text-[21px]" />
+            <Brand className="text-[26px]" />
+            <span className="hidden h-7 w-px bg-border xl:block" aria-hidden="true" />
+            <span className="hidden max-w-[7.5rem] text-[9px] font-semibold uppercase leading-[1.5] tracking-[0.18em] text-muted-foreground xl:block">
+              The internet&apos;s
+              <br />
+              verdict on ideas
+            </span>
           </Link>
 
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Primary">
+          <nav
+            className="ml-auto hidden items-center gap-0.5 lg:flex"
+            aria-label="Primary"
+          >
             {NAV.map((item) => {
-              const active =
-                item.href === "/"
-                  ? location.pathname === "/"
-                  : location.pathname.startsWith(item.href);
+              const active = location.pathname.startsWith(item.href);
               return (
                 <NavLink
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    "relative rounded-md px-3 py-2 text-[13px] transition-colors",
+                    "relative px-3 py-2 text-[12px] font-medium tracking-[-0.01em] transition-colors duration-200",
                     active
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -154,9 +169,9 @@ export function SiteHeader() {
                       transition={
                         reduceMotion
                           ? { duration: 0 }
-                          : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+                          : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
                       }
-                      className="absolute inset-x-3 -bottom-[13px] h-px bg-foreground"
+                      className="absolute inset-x-3 -bottom-[15px] h-[2px] bg-win"
                     />
                   )}
                 </NavLink>
@@ -164,23 +179,23 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1.5 lg:ml-4 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-9 items-center gap-2 rounded-md border border-transparent px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-border hover:text-foreground sm:flex"
+              className="hidden h-9 items-center gap-2 px-2 text-[12px] text-muted-foreground transition-colors hover:text-foreground sm:flex"
               aria-label="Search W/L"
             >
               <Search className="size-4" />
-              <span className="hidden lg:inline">Search</span>
-              <kbd className="ml-1 hidden rounded border border-border px-1 py-0.5 text-[10px] leading-none text-muted-foreground lg:inline">
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="hidden border border-border px-1.5 py-0.5 text-[9px] leading-none text-muted-foreground xl:inline">
                 /
               </kbd>
             </button>
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:hidden"
+              className="grid size-9 place-items-center text-muted-foreground transition-colors hover:text-foreground sm:hidden"
               aria-label="Search W/L"
             >
               <Search className="size-4" />
@@ -189,11 +204,11 @@ export function SiteHeader() {
             <Button
               asChild
               size="sm"
-              className="hidden h-9 gap-1.5 rounded-md px-3.5 text-[13px] shadow-none sm:inline-flex"
+              className="hidden h-9 gap-1.5 px-3.5 sm:inline-flex"
             >
               <Link to={submitHref}>
-                <Plus className="size-3.5" />
                 Pitch an idea
+                <ArrowUpRight className="size-3.5" />
               </Link>
             </Button>
 
@@ -212,14 +227,14 @@ export function SiteHeader() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  sideOffset={8}
-                  className="w-56 shadow-none"
+                  sideOffset={10}
+                  className="w-60 rounded-[3px] border-border bg-card p-1 shadow-none"
                 >
-                  <DropdownMenuLabel className="font-normal">
-                    <span className="block truncate text-sm font-medium">
+                  <DropdownMenuLabel className="px-2 py-2 font-normal">
+                    <span className="block truncate text-[13px] font-semibold">
                       {displayName}
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                       {profile ? `@${profile.username}` : user?.email}
                     </span>
                   </DropdownMenuLabel>
@@ -235,7 +250,7 @@ export function SiteHeader() {
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard">
                       <LayoutDashboard className="size-4" />
-                      Your ideas
+                      Your ledger
                     </Link>
                   </DropdownMenuItem>
                   {isAdmin && (
@@ -258,9 +273,11 @@ export function SiteHeader() {
                 asChild
                 variant="ghost"
                 size="sm"
-                className="h-9 px-2.5 text-[13px] text-muted-foreground hover:text-foreground"
+                className="h-9 px-2.5 text-muted-foreground hover:text-foreground"
               >
-                <Link to={`/auth?returnTo=${encodeURIComponent(location.pathname)}`}>
+                <Link
+                  to={`/auth?returnTo=${encodeURIComponent(location.pathname)}`}
+                >
                   Sign in
                 </Link>
               </Button>
@@ -270,7 +287,7 @@ export function SiteHeader() {
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground md:hidden"
+                  className="grid size-9 place-items-center text-muted-foreground transition-colors hover:text-foreground lg:hidden"
                   aria-label="Open menu"
                 >
                   <Menu className="size-5" />
@@ -278,20 +295,25 @@ export function SiteHeader() {
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="w-[86%] border-border bg-background p-0 sm:max-w-xs"
+                className="w-full border-l border-white/10 bg-ink p-0 text-ivory shadow-none sm:max-w-md"
               >
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
-                <div className="flex h-16 items-center border-b border-border px-5">
+                <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-6">
                   <Link
                     to="/"
                     aria-label="W/L — home"
                     onClick={() => setMobileOpen(false)}
+                    className="inline-flex"
                   >
-                    <Brand className="text-[20px]" />
+                    <Brand className="text-[28px]" />
                   </Link>
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory/45">
+                    The verdict ledger
+                  </span>
                 </div>
+
                 <nav
-                  className="flex flex-col p-3"
+                  className="flex flex-col px-6 py-4"
                   aria-label="Mobile"
                   onClick={() => setMobileOpen(false)}
                 >
@@ -299,81 +321,120 @@ export function SiteHeader() {
                     {NAV.map((item, index) => (
                       <motion.div
                         key={item.href}
-                        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.03 * index, duration: 0.22 }}
+                        initial={reduceMotion ? false : { opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          delay: 0.04 * index,
+                          duration: 0.3,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
                       >
                         <NavLink
                           to={item.href}
                           className={({ isActive }) =>
                             cn(
-                              "flex items-center justify-between rounded-md px-3 py-3 text-[15px] transition-colors",
-                              isActive
-                                ? "bg-secondary text-foreground"
-                                : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                              "group flex items-baseline justify-between border-b border-white/10 py-4 transition-colors",
+                              isActive ? "text-ivory" : "text-ivory/65 hover:text-ivory",
                             )
                           }
                         >
-                          {item.label}
+                          <span className="flex items-baseline gap-3">
+                            <span className="text-[9px] font-semibold tabular-nums tracking-[0.16em] text-ivory/35">
+                              {item.index}
+                            </span>
+                            <span className="font-display text-[30px] font-semibold tracking-[-0.04em]">
+                              {item.label}
+                            </span>
+                          </span>
+                          <ArrowUpRight className="size-4 text-ivory/30 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ivory" />
                         </NavLink>
                       </motion.div>
                     ))}
                   </AnimatePresence>
-                  <div className="mt-3 border-t border-border pt-3">
-                    <Link
-                      to={submitHref}
-                      className="flex items-center justify-between rounded-md bg-primary px-3 py-3 text-[15px] font-medium text-primary-foreground"
+
+                  <div className="mt-6 grid gap-2">
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-12 w-full justify-between border-ivory bg-ivory px-4 text-ink hover:border-ivory hover:bg-ivory/90"
                     >
-                      Pitch an idea
-                      <Plus className="size-4" />
-                    </Link>
+                      <Link to={submitHref}>
+                        Pitch your idea
+                        <ArrowUpRight className="size-4" />
+                      </Link>
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        setSearchOpen(true);
+                      }}
+                      className="flex h-11 items-center justify-between border border-white/15 px-4 text-[12px] font-medium text-ivory/75 transition-colors hover:border-white/30 hover:text-ivory"
+                    >
+                      Search the ledger
+                      <Search className="size-4" />
+                    </button>
+                  </div>
+
+                  <div className="mt-8 border-t border-white/10 pt-5">
                     {isAuthenticated ? (
-                      <>
+                      <div className="grid gap-1">
                         {profile && (
                           <Link
                             to={`/profile/${profile.username}`}
-                            className="mt-1 flex items-center gap-2 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                            className="flex items-center gap-2 px-1 py-2.5 text-[12px] text-ivory/65 hover:text-ivory"
                           >
-                            <User className="size-4" />
+                            <User className="size-3.5" />
                             @{profile.username}
                           </Link>
                         )}
                         <Link
                           to="/dashboard"
-                          className="flex items-center gap-2 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                          className="flex items-center gap-2 px-1 py-2.5 text-[12px] text-ivory/65 hover:text-ivory"
                         >
-                          <LayoutDashboard className="size-4" />
-                          Your ideas
+                          <LayoutDashboard className="size-3.5" />
+                          Your ledger
                         </Link>
                         {isAdmin && (
                           <Link
                             to="/admin"
-                            className="flex items-center gap-2 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                            className="flex items-center gap-2 px-1 py-2.5 text-[12px] text-ivory/65 hover:text-ivory"
                           >
-                            <Shield className="size-4" />
+                            <Shield className="size-3.5" />
                             Moderation
                           </Link>
                         )}
                         <button
                           type="button"
                           onClick={handleSignOut}
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-3 text-left text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                          className="flex w-full items-center gap-2 px-1 py-2.5 text-left text-[12px] text-ivory/65 hover:text-ivory"
                         >
-                          <LogOut className="size-4" />
+                          <LogOut className="size-3.5" />
                           Sign out
                         </button>
-                      </>
+                      </div>
                     ) : (
                       <Link
                         to={`/auth?returnTo=${encodeURIComponent(location.pathname)}`}
-                        className="mt-1 flex items-center gap-2 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                        className="flex items-center justify-between px-1 py-2.5 text-[12px] text-ivory/65 hover:text-ivory"
                       >
-                        <User className="size-4" />
-                        Sign in
+                        Sign in to vote and pitch
+                        <ArrowUpRight className="size-3.5" />
                       </Link>
                     )}
                   </div>
                 </nav>
+
+                <div className="mt-auto flex items-center justify-between border-t border-white/10 px-6 py-5 text-[9px] uppercase tracking-[0.16em] text-ivory/35">
+                  <span className="flex items-center gap-2">
+                    <span className="size-1.5 bg-win" aria-hidden="true" />
+                    W — build it
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="size-1.5 bg-lose" aria-hidden="true" />
+                    L — leave it
+                  </span>
+                </div>
               </SheetContent>
             </Sheet>
           </div>

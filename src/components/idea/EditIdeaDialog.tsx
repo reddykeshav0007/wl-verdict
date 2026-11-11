@@ -73,15 +73,18 @@ export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
         <Button
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 border-border px-3 text-[11.5px] shadow-none"
+          className="h-8 gap-1.5 border-border px-3 text-[11px] shadow-none"
         >
           <Pencil className="size-3" />
           Edit
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-border bg-card shadow-none sm:max-w-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[3px] border-border bg-card shadow-none sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-[28px] font-normal leading-tight tracking-[-0.01em]">
+          <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            Your entry
+          </p>
+          <DialogTitle className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.04em]">
             Edit your idea
           </DialogTitle>
           <DialogDescription>
@@ -165,9 +168,9 @@ export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
                     aria-pressed={active}
                     onClick={() => setCategory(option)}
                     className={cn(
-                      "rounded-full border px-2.5 py-1.5 text-[11.5px] transition-colors",
+                      "border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.08em] transition-colors",
                       active
-                        ? "border-foreground/25 bg-foreground text-background"
+                        ? "border-foreground bg-foreground text-background"
                         : "border-border text-muted-foreground hover:text-foreground",
                     )}
                   >

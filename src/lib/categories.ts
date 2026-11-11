@@ -19,7 +19,7 @@ export type Category = (typeof CATEGORIES)[number];
 export const FEED_TABS = [
   { value: "trending", label: "Trending" },
   { value: "new", label: "New" },
-  { value: "controversial", label: "Controversial" },
+  { value: "featured", label: "Featured" },
   { value: "topW", label: "Top W" },
   { value: "topL", label: "Top L" },
 ] as const;

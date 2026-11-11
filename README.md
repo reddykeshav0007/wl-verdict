@@ -166,24 +166,38 @@ Ranked feeds evaluate a bounded window of the most recent 500 published ideas fo
 
 ## Verification status
 
-Checked in this environment:
+Executed against the live development backend:
 
-- `bunx convex dev --once` — schema push, index definitions, search index and all functions deploy successfully.
+- `bunx convex dev --once` — schema, indexes, search index and all functions deploy.
 - `bunx tsc -b --noEmit` — clean.
 - `bun run build` — production build succeeds.
-- Read-only smoke tests of `ideas:feed`, `ideas:search` and `ideas:communityStats` against the deployment.
-- Authorization guards: an unauthenticated `ideas:create` and a non-admin `admin:listReports` are both rejected server-side (no data written).
-- Open Graph PNG validated as a 1200×630 image.
 - `bunx eslint src --quiet` — application code is clean; two pre-existing errors remain in the unused shadcn `carousel` and `sidebar` primitives, which this app does not import.
+- Headless Chromium click-through at 1280px and 390px:
+  - public feeds, empty/404/missing-idea/search states, signed-out gates;
+  - guest sign-in returning to the requested page, idea submission, W vote, switch to L, persistence after reload;
+  - a second user's vote aggregating live, duplicate votes remaining single, forbidden cross-user edits/deletes rejected by the server, role escalation rejected;
+  - comment create/edit/delete, own-vs-other control visibility, idea edit preserving slug and verdict, report plus duplicate-report rejection;
+  - non-admin blocked from `/admin` in the UI and by the server query;
+  - mobile homepage, feed, idea, auth, dashboard, submit and profile screens without horizontal overflow; mobile sheet closes on navigation.
+- Real email OTP delivery through a disposable inbox: code delivered, six-digit input accepted, account created, and a returning sign-in succeeded.
+- Dynamic `/sitemap.xml` on the Convex site URL, static sitemap/robots, canonical tag and `og.png` all respond.
+- All test ideas, votes, comments, reports and test accounts were deleted afterwards; counters return zero and the dynamic sitemap contains only static routes.
 
-Not exercised here, and therefore not claimed as tested:
+Not verified, and therefore not claimed:
 
-- A full browser click-through of every route (no browser automation in this environment).
-- Live email delivery and Google OAuth sign-in (Google credentials are not configured; email delivery depends on the host gateway).
-- Voting/commenting end-to-end against production, because creating synthetic votes or ideas would put fake activity in the real database.
-- Production deployment and the wl.online domain.
+- Pixel-level visual review. Screenshots were captured, but this environment cannot render them back to the agent; layout and horizontal overflow were checked programmatically instead.
+- Admin moderation actions (hide/restore, remove comment, resolve report). Assigning the admin role requires the Convex dashboard, so only the non-admin rejection paths were exercised.
+- Google OAuth (no credentials configured), custom domain (wl.online does not resolve), and a production Convex deployment (this dev deployment is the only one in use).
+- Load testing, formal accessibility audit, and timed loading-state measurements.
 
-Before launch, run a manual pass of: sign-in, pitch, vote W, vote L, switch vote, reload persistence, comment add/edit/delete, permissions for a second account, reporting, admin hide/restore, mobile navigation, and share previews.
+Before public launch:
+
+1. Attach wl.online and update canonical/sitemap origins if the final domain differs.
+2. Create a production Convex deployment, set its environment variables, deploy `dist/` with SPA rewrites, and point `/sitemap.xml` at the Convex HTTP action.
+3. Configure Google OAuth if required, and assign the first admin role in the Convex dashboard.
+4. Set the branded app/sender name before launch. The gateway currently names the email sender after the platform project (`VLY_APP_NAME`), so the sign-in subject reads "good-times-lead" rather than W/L.
+5. Do a manual visual pass on real devices and test social share previews. Idea metadata is set client-side, so crawlers that do not execute JavaScript will only see the static share card.
+6. Assign and exercise the admin role once against the final data set.
 
 ---
 

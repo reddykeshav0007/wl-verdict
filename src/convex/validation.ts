@@ -1,10 +1,25 @@
 import { ConvexError } from "convex/values";
 
+/** Remove C0/C1 controls while keeping tabs, newlines and carriage returns. */
+function stripControlCharacters(input: string): string {
+  let out = "";
+  for (const char of input) {
+    const code = char.codePointAt(0)!;
+    const control =
+      code <= 8 ||
+      code === 11 ||
+      code === 12 ||
+      (code >= 14 && code <= 31) ||
+      (code >= 127 && code <= 159);
+    if (!control) out += char;
+  }
+  return out;
+}
+
 /** Strip tags, control characters and surrounding whitespace. */
 export function cleanText(input: string): string {
-  return input
+  return stripControlCharacters(input)
     .replace(/<[^>]*>/g, " ")
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

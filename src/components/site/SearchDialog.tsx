@@ -2,7 +2,7 @@ import { api } from "@/convex/_generated/api";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useQuery } from "convex/react";
 import { ArrowUpRight, Loader2, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import {
   Dialog,
@@ -32,17 +32,19 @@ export function SearchDialog({
     ready ? { term: debounced.trim() } : "skip",
   );
 
-  useEffect(() => {
-    if (!open) setTerm("");
-  }, [open]);
+  // Clear the query whenever the dialog closes so it opens fresh.
+  const handleOpenChange = (next: boolean) => {
+    if (!next) setTerm("");
+    onOpenChange(next);
+  };
 
   const go = (path: string) => {
-    onOpenChange(false);
+    handleOpenChange(false);
     navigate(path);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="top-[12%] max-h-[calc(100dvh-6rem)] translate-y-0 gap-0 overflow-hidden border-border bg-card p-0 shadow-none sm:max-w-xl"

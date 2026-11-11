@@ -103,10 +103,6 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
   const handleSignOut = async () => {
     try {
       await signOut();
@@ -286,11 +282,19 @@ export function SiteHeader() {
               >
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
                 <div className="flex h-16 items-center border-b border-border px-5">
-                  <Link to="/" aria-label="W/L — home">
+                  <Link
+                    to="/"
+                    aria-label="W/L — home"
+                    onClick={() => setMobileOpen(false)}
+                  >
                     <Brand className="text-[20px]" />
                   </Link>
                 </div>
-                <nav className="flex flex-col p-3" aria-label="Mobile">
+                <nav
+                  className="flex flex-col p-3"
+                  aria-label="Mobile"
+                  onClick={() => setMobileOpen(false)}
+                >
                   <AnimatePresence initial={false}>
                     {NAV.map((item, index) => (
                       <motion.div

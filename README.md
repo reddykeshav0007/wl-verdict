@@ -170,7 +170,11 @@ Checked in this environment:
 
 - `bunx convex dev --once` — schema push, index definitions, search index and all functions deploy successfully.
 - `bunx tsc -b --noEmit` — clean.
-- Open Graph PNG generated and non-empty.
+- `bun run build` — production build succeeds.
+- Read-only smoke tests of `ideas:feed`, `ideas:search` and `ideas:communityStats` against the deployment.
+- Authorization guards: an unauthenticated `ideas:create` and a non-admin `admin:listReports` are both rejected server-side (no data written).
+- Open Graph PNG validated as a 1200×630 image.
+- `bunx eslint src --quiet` — application code is clean; two pre-existing errors remain in the unused shadcn `carousel` and `sidebar` primitives, which this app does not import.
 
 Not exercised here, and therefore not claimed as tested:
 

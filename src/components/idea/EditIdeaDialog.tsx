@@ -16,7 +16,7 @@ import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { useMutation } from "convex/react";
 import { Loader2, Pencil } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
@@ -33,15 +33,17 @@ export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
   const [websiteUrl, setWebsiteUrl] = useState(idea.websiteUrl ?? "");
   const [pending, setPending] = useState(false);
 
-  useEffect(() => {
-    if (open) {
+  // Reset the fields from the latest saved idea each time the dialog opens.
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
       setTitle(idea.title);
       setShortDescription(idea.shortDescription);
       setDescription(idea.description);
       setCategory(idea.category as Category);
       setWebsiteUrl(idea.websiteUrl ?? "");
     }
-  }, [open, idea]);
+    setOpen(next);
+  };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -66,7 +68,7 @@ export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
           variant="outline"

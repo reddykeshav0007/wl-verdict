@@ -6,20 +6,23 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/lib/seo";
 import { useQuery } from "convex/react";
 import { ArrowUpRight, Loader2, Search as SearchIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
   const term = (searchParams.get("q") ?? "").trim();
   const [input, setInput] = useState(term);
+  const [syncedTerm, setSyncedTerm] = useState(term);
   const { isAuthenticated } = useAuth();
   const ready = term.length >= 2;
 
-  // Keep the field in sync with browser back/forward navigation.
-  useEffect(() => {
+  // Keep the field in sync with browser back/forward navigation without an
+  // effect; React adjusts derived state during render instead.
+  if (term !== syncedTerm) {
+    setSyncedTerm(term);
     setInput(term);
-  }, [term]);
+  }
 
   const ideas = useQuery(
     api.ideas.search,

@@ -6,7 +6,6 @@ import { UserAvatar } from "@/components/site/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
-import { errorMessage } from "@/lib/errors";
 import {
   formatCount,
   formatDate,

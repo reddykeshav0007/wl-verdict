@@ -11,7 +11,7 @@ import { ArrowRight, Loader2, PenLine } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
-const EMPTY_COPY: Record<FeedSort, { title: string; body: string }> = {
+const EMPTY_COPY: Record<string, { title: string; body: string }> = {
   trending: {
     title: "Nothing is trending yet.",
     body: "Trending fills up as ideas collect votes and arguments. The first pitch starts it.",
@@ -20,9 +20,9 @@ const EMPTY_COPY: Record<FeedSort, { title: string; body: string }> = {
     title: "No ideas have been pitched yet.",
     body: "Be the first person to put an idea in front of the internet.",
   },
-  controversial: {
-    title: "No close calls yet.",
-    body: "Controversial needs ideas with a near-even split and at least 8 votes. That takes time.",
+  featured: {
+    title: "No featured ideas yet.",
+    body: "The editors will put the strongest cases here. Until then, the feed is the place to look.",
   },
   topW: {
     title: "No clear winners yet.",
@@ -71,8 +71,11 @@ export function IdeaFeed({
   const [category, setCategory] = useState<Category | null>(null);
   const [limit, setLimit] = useState(pageSize);
 
+  // The server no longer ranks Controversial; keep the local state type safe
+  // while the navigation is migrated.
+  const querySort = sort === "controversial" ? "trending" : sort;
   const ideas = useQuery(api.ideas.feed, {
-    sort,
+    sort: querySort,
     category: category ?? undefined,
     limit,
   });

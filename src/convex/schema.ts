@@ -110,6 +110,10 @@ const schema = defineSchema(
       category: categoryValidator,
       websiteUrl: v.optional(v.string()),
       status: ideaStatusValidator,
+      // Editorial featuring is set only by admins. `featuredAt` controls the
+      // order of the featured feed and is cleared when an idea is unfeatured.
+      featured: v.optional(v.boolean()),
+      featuredAt: v.optional(v.number()),
       // Denormalised tallies keep feeds and rankings to a single table scan and
       // are only ever written in the same transaction as the vote/comment.
       wVotes: v.number(),

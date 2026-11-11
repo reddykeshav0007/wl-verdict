@@ -92,6 +92,22 @@ export const setIdeaStatus = mutation({
   },
 });
 
+/** Editorial featuring. Server-side admin only; hidden ideas can also be featured. */
+export const setFeatured = mutation({
+  args: { ideaId: v.id("ideas"), featured: v.boolean() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const idea = await ctx.db.get(args.ideaId);
+    if (!idea) throw new ConvexError("That idea no longer exists.");
+    await ctx.db.patch(idea._id, {
+      featured: args.featured,
+      featuredAt: args.featured ? Date.now() : undefined,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
 export const deleteComment = mutation({
   args: { commentId: v.id("comments") },
   handler: async (ctx, args) => {

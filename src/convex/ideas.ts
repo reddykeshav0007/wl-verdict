@@ -24,7 +24,7 @@ import {
 export const feedSortValidator = v.union(
   v.literal("trending"),
   v.literal("new"),
-  v.literal("controversial"),
+  v.literal("featured"),
   v.literal("topW"),
   v.literal("topL"),
 );
@@ -63,6 +63,27 @@ export const feed = query({
             .withIndex("by_status_created", (q) => q.eq("status", "published"))
             .order("desc")
             .take(limit);
+      return await decorateWithAuthors(ctx, docs);
+    }
+
+    if (args.sort === "featured") {
+      const candidates = category
+        ? await ctx.db
+            .query("ideas")
+            .withIndex("by_category_status_created", (q) =>
+              q.eq("category", category).eq("status", "published"),
+            )
+            .order("desc")
+            .take(RANKING_CONFIG.candidateWindow)
+        : await ctx.db
+            .query("ideas")
+            .withIndex("by_status_created", (q) => q.eq("status", "published"))
+            .order("desc")
+            .take(RANKING_CONFIG.candidateWindow);
+      const docs = candidates
+        .filter((idea) => idea.featured)
+        .sort((a, b) => (b.featuredAt ?? 0) - (a.featuredAt ?? 0))
+        .slice(0, limit);
       return await decorateWithAuthors(ctx, docs);
     }
 

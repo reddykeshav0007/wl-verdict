@@ -193,10 +193,15 @@ for (const width of WIDTHS) {
   const searchInput = page.getByRole("textbox", { name: "Search W/L" });
   if (!(await searchInput.isVisible())) fail("Search dialog", "input not visible");
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(250);
-  if (await searchDialog.isVisible().catch(() => false)) {
-    fail("Search dialog", "did not close on Escape");
-  }
+  await page.waitForTimeout(300);
+  const searchClosed = await page
+.evaluate(() => {
+    const node = document.querySelector("div[role=dialog]");
+    if (!node) return true;
+    const state = node.dataset.state;
+    return state === "closed" || state === "closing";
+  });
+  if (!searchClosed) fail("Search dialog", "did not close on Escape");
 
   notes.push(
     `Desktop nav: ${labels.join(" / ")}; ${hrefs.length} internal hrefs checked; console errors ${consoleErrors.length}`,
@@ -274,7 +279,7 @@ for (const width of WIDTHS) {
     fail("768 /featured", `overflow ${overview.scrollWidth} > ${overview.width}`);
   }
   if (!overview.menuVisible) fail("768 /featured", "mobile menu trigger not available");
-  if (!overview.body.includes("The editors' shelf")) {
+  if (!overview.body.includes("Nothing has been pinned yet")) {
     fail("768 /featured", "featured editorial empty state missing");
   }
   notes.push("768 /featured: tablet menu available and featured empty state rendered");

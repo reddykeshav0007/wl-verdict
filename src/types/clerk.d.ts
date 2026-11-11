@@ -1,42 +1,23 @@
-declare module "@clerk/clerk-react" {
-  export interface User {
-    id: string;
-    emailAddresses: readonly UserEmailAddress[];
-    firstName: string | null;
-    lastName: string | null;
-    username: string | null;
-    imageUrl: string | null;
-    roles: { roles: readonly string[] };
-    createdAt: number;
-    updatedAt: number;
-  }
+// Type references only. The real `@clerk/react` types are resolved from
+// node_modules/@clerk/clerk-react (which re-exports from @clerk/react). We
+// declare only the shapes the app currently references so TypeScript can type
+// those usages without forcing a runtime import of the full Clerk API surface.
 
-  export interface UserEmailAddress {
-    id: string;
-    emailAddress: string;
-    verification: {
-      status: "verified" | "pending" | "sent" | "failed";
-      strategy: string;
-    };
-  }
+export type {
+  User,
+  UseAuthReturn,
+  ClerkProviderProps,
+} from "@clerk/react";
 
-  export interface UseAuthReturn {
-    isLoaded: boolean;
-    isSignedIn: boolean;
-    user: User | null;
-    getToken: (args: { template?: string; skipCache?: boolean }) => Promise<string | null>;
-    signOut: () => Promise<void>;
-    createOAuthAccount: (args: { strategy: string; identifier: string }) => Promise<void>;
-    createEmailLink: (args: { emailAddressId: string }) => Promise<string>;
-    createMagicLink: (args: { emailAddressId: string }) => Promise<string>;
-  }
-
-  export function useAuth(): UseAuthReturn;
-
-  export function ClerkProvider(props: {
-    publishableKey: string;
-    children: React.ReactNode;
-  }): JSX.Element;
-}
-
-export {};
+export type ClerkBackedAuthShape = {
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  user: UseAuthReturn["user"];
+  signOut: UseAuthReturn["signOut"];
+  signIn: (args: {
+    emailAddressId?: string;
+    strategy?: string;
+    code?: string;
+  }) => Promise<void>;
+  fetchConvexToken: (args: { forceRefreshToken: boolean }) => Promise<string | null>;
+};

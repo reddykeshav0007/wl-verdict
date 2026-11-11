@@ -81,60 +81,102 @@ function buildUserFromClerk(
 
 export function useClerkAuthShape(): ClerkBackedAuthShape {
   const clerk = useClerkAuth();
-  const clerkAny = clerk as unknown as {
-    user?: ClerkInstalledUser | null;
-    isLoaded: boolean;
-    isSignedIn: boolean;
-    signOut: () => Promise<void>;
-    getToken: (args: { template?: string; skipCache?: boolean }) => Promise<string | null>;
-    createEmailLink: (args: { emailAddressId: string }) => Promise<string>;
-  };
+
+  const isLoaded = Boolean(
+    (clerk as unknown as Record<string, unknown>).isLoaded ?? true,
+  );
+  const isSignedIn =
+    ((clerk as unknown as Record<string, unknown>).isSignedIn as unknown) ===
+      true ||
+    String((clerk as unknown as Record<string, unknown>).isSignedIn) === "true";
+  const clerkUser = (clerk as unknown as Record<string, unknown>).user as
+    | ClerkInstalledUser
+    | null
+    | undefined;
+  const clerkSignOut = (clerk as unknown as Record<string, unknown>).signOut as
+    | (() => Promise<void>)
+    | undefined;
+  const clerkGetToken = (clerk as unknown as Record<string, unknown>).getToken as
+    | ((args: unknown) => Promise<string | null>)
+    | undefined;
 
   const user = useMemo<ClerkBackedAuthShape["user"]>(
-    () => buildUserFromClerk(clerkAny.user ?? null),
-    [clerkAny.user],
+    () => buildUserFromClerk(clerkUser ?? null),
+    [clerkUser],
+  );
+
+  const signOut = useCallback<ClerkBackedAuthShape["signOut"]>(
+    async () => {
+      const signOutFn = clerkSignOut;
+      if (typeof signOutFn !== "function") {
+        throw new Error("Clerk signOut is not available.");
+      }
+      await signOutFn();
+    },
+    [clerkSignOut],
   );
 
   const signIn = useCallback<ClerkBackedAuthShape["signIn"]>(
     async (args) => {
-      if (args.emailAddressId) {
-        await clerkAny.createEmailLink({ emailAddressId: args.emailAddressId });
+      const maybeRedirectToSignIn =
+        (clerk as unknown as Record<string, unknown>).redirectToSignIn ??
+        (clerk as unknown as Record<string, unknown>).createEmailLink;
+
+      if (typeof maybeRedirectToSignIn === "function") {
+        const target =
+          args.emailAddressId ??
+          (typeof args.strategy === "string" && args.code
+            ? args.emailAddressId
+            : undefined);
+        if (typeof target === "string" && target.length > 0) {
+          await (maybeRedirectToSignIn as (arg: unknown) => Promise<void>)({
+            emailAddressId: target,
+          });
+          return;
+        }
+        await (maybeRedirectToSignIn as () => Promise<void>)();
+        return;
       }
-      if (args.strategy && args.code) {
-        await clerkAny.createEmailLink({ emailAddressId: args.emailAddressId ?? "" });
-      }
+
+      throw new Error(
+        "Clerk sign-in is not wired in this environment yet. Configure Clerk email OTP or magic links, then update the sign-in hook.",
+      );
     },
-    [clerkAny],
+    [clerk],
   );
 
   const fetchConvexToken = useCallback(
     async (args: { forceRefreshToken: boolean }): Promise<string | null> => {
+      if (typeof clerkGetToken !== "function") {
+        return null;
+      }
       try {
-        return await clerkAny.getToken({
+        const token = await clerkGetToken({
           template: "convex",
-          skipCache: args.forceRefreshToken,
+          skip_cache: args.forceRefreshToken,
         });
+        return typeof token === "string" ? token : null;
       } catch {
         return null;
       }
     },
-    [clerkAny.getToken],
+    [clerkGetToken],
   );
 
   return useMemo<ClerkBackedAuthShape>(
     () => ({
-      isLoading: clerkAny.isLoaded === false,
-      isAuthenticated: clerkAny.isSignedIn === true,
+      isLoading: isLoaded === false,
+      isAuthenticated: isSignedIn === true,
       user,
-      signOut: clerkAny.signOut,
+      signOut,
       signIn,
       fetchConvexToken,
     }),
     [
-      clerkAny.isLoaded,
-      clerkAny.isSignedIn,
+      isLoaded,
+      isSignedIn,
       user,
-      clerkAny.signOut,
+      signOut,
       signIn,
       fetchConvexToken,
     ],

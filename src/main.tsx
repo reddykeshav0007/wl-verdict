@@ -3,13 +3,61 @@ import { Toaster } from "@/components/ui/sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/site/AppShell";
 import { VlyToolbar } from "../vly-toolbar-readonly.tsx";
-import { ConvexAuthProvider } from "@convex-dev/auth/react";
-import { ConvexReactClient } from "convex/react";
+import { ClerkProvider } from "@clerk/clerk-react";
+import {
+  ConvexReactClient,
+} from "convex/react";
+import {
+  ConvexProviderWithClerk,
+} from "convex/react-clerk";
+import {
+  useAuth as useClerkAuth,
+} from "@clerk/clerk-react";
 import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router";
 import { Loader2 } from "lucide-react";
 import "./index.css";
+
+/**
+ * Bridge the Clerk provider into Convex's auth-aware provider shape.
+ *
+ * `@convex-dev/auth/react` in this install exposes `ConvexAuthProvider` but
+ * not `ConvexProviderWithClerk`. We therefore compose the providers ourselves:
+ *
+ *   - `<ClerkProvider>` supplies Clerk context.
+ *   - `@clerk/clerk-react` `useAuth()` is Clerk-backed.
+ *   - `ConvexProviderWithAuth` drives Convex's auth state from the Clerk-
+ *     derived token stream.
+ *
+ * This keeps the Convex JWT flow tied to Clerk while using only the symbols
+ * actually resolved from the installed packages.
+ */
+// This provider is a thin bridge so the app shell can keep using the same
+// Convex auth state shape that the rest of the app already expects, while the
+// real identity source is Clerk (see `src/hooks/use-clerk-auth.ts`).
+//
+// `@convex-dev/auth/react` in this install exposes `ConvexAuthProvider` but not
+// `ConvexProviderWithClerk`. We therefore wrap Convex's
+// `ConvexProviderWithAuth` ourselves and feed it the Clerk-backed token stream.
+function ClerkBackedConvexAuthProvider(props: {
+  children?: React.ReactNode;
+  client: ConvexReactClient;
+}) {
+  return (
+    <ConvexProviderWithClerk
+      client={props.client}
+      useAuth={useClerkAuth}
+    >
+      {props.children}
+    </ConvexProviderWithClerk>
+  );
+}
 
 // Lazy load route components for better code splitting
 const Landing = lazy(() => import("./pages/Landing.tsx"));
@@ -112,74 +160,79 @@ function RouteSyncer() {
   return null;
 }
 
+const clerkPublishableKey =
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ?? "";
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RootErrorBoundary>
       <ToolbarErrorBoundary>
         <VlyToolbar />
       </ToolbarErrorBoundary>
-      <ConvexAuthProvider client={convex}>
-        <BrowserRouter>
-          <RouteSyncer />
-          <Suspense fallback={<RouteLoading />}>
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route path="/" element={<Landing />} />
+      <ClerkProvider publishableKey={clerkPublishableKey}>
+        <ClerkBackedConvexAuthProvider client={convex}>
+          <BrowserRouter>
+            <RouteSyncer />
+            <Suspense fallback={<RouteLoading />}>
+              <Routes>
+                <Route element={<AppShell />}>
+                  <Route path="/" element={<Landing />} />
+                  <Route
+                    path="/trending"
+                    element={<FeedPage sort="trending" />}
+                  />
+                  <Route path="/new" element={<FeedPage sort="new" />} />
+                  <Route path="/featured" element={<FeedPage sort="featured" />} />
+                  <Route path="/top-w" element={<FeedPage sort="topW" />} />
+                  <Route path="/top-l" element={<FeedPage sort="topL" />} />
+                  <Route path="/idea/:slug" element={<IdeaDetail />} />
+                  <Route path="/search" element={<SearchPage />} />
+                  <Route path="/profile/:username" element={<ProfilePage />} />
+                  <Route
+                    path="/submit"
+                    element={
+                      <RequireAuth
+                        title="Sign in to pitch your idea"
+                        description="Pitching requires an account so verdicts stay accountable. It takes one email code."
+                      >
+                        <SubmitIdea />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="/dashboard"
+                    element={
+                      <RequireAuth
+                        title="Sign in to see your ideas"
+                        description="Your pitches, their verdicts and your public profile live here."
+                      >
+                        <Dashboard />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="/admin"
+                    element={
+                      <RequireAuth
+                        title="Sign in for moderation"
+                        description="Moderation requires a signed-in moderator account."
+                      >
+                        <Admin />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
                 <Route
-                  path="/trending"
-                  element={<FeedPage sort="trending" />}
+                  path="/auth"
+                  element={<AuthPage redirectAfterAuth="/dashboard" />}
                 />
-                <Route path="/new" element={<FeedPage sort="new" />} />
-                <Route path="/featured" element={<FeedPage sort="featured" />} />
-                <Route path="/top-w" element={<FeedPage sort="topW" />} />
-                <Route path="/top-l" element={<FeedPage sort="topL" />} />
-                <Route path="/idea/:slug" element={<IdeaDetail />} />
-                <Route path="/search" element={<SearchPage />} />
-                <Route path="/profile/:username" element={<ProfilePage />} />
-                <Route
-                  path="/submit"
-                  element={
-                    <RequireAuth
-                      title="Sign in to pitch your idea"
-                      description="Pitching requires an account so verdicts stay accountable. It takes one email code."
-                    >
-                      <SubmitIdea />
-                    </RequireAuth>
-                  }
-                />
-                <Route
-                  path="/dashboard"
-                  element={
-                    <RequireAuth
-                      title="Sign in to see your ideas"
-                      description="Your pitches, their verdicts and your public profile live here."
-                    >
-                      <Dashboard />
-                    </RequireAuth>
-                  }
-                />
-                <Route
-                  path="/admin"
-                  element={
-                    <RequireAuth
-                      title="Sign in for moderation"
-                      description="Moderation requires a signed-in moderator account."
-                    >
-                      <Admin />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="*" element={<NotFound />} />
-              </Route>
-              <Route
-                path="/auth"
-                element={<AuthPage redirectAfterAuth="/dashboard" />}
-              />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-        <Toaster />
-      </ConvexAuthProvider>
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+          <Toaster />
+        </ClerkBackedConvexAuthProvider>
+      </ClerkProvider>
     </RootErrorBoundary>
   </StrictMode>,
 );

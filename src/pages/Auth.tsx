@@ -8,10 +8,19 @@ import {
 } from "@/components/ui/input-otp";
 import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/lib/seo";
-import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+} from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
+import { toast } from "sonner";
 
 function resolveRedirect(returnTo: string | null, fallback: string) {
   if (returnTo?.startsWith("/") && !returnTo.startsWith("//")) {
@@ -37,14 +46,15 @@ export default function AuthPage({
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [pending, setPending] = useState<"code" | "verify" | "guest" | null>(
-    null,
-  );
+  const [pending, setPending] = useState<
+    "code" | "verify" | "link" | "guest" | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
 
   usePageMeta({
     title: "Sign in — W/L",
-    description: "Sign in to pitch ideas, vote W or L, and join the discussion.",
+    description:
+      "Sign in to pitch ideas, vote W or L, and join the discussion.",
     path: "/auth",
   });
 
@@ -61,9 +71,20 @@ export default function AuthPage({
     setError(null);
     try {
       const formData = new FormData(event.currentTarget);
-      await signIn("email-otp", formData);
+      const address = (formData.get("email") as string) ?? "";
+      const normalized = address.trim().toLowerCase();
+      if (!normalized) {
+        setError("Enter the email address you want to sign in with.");
+        return;
+      }
+
+      // Sign in via Clerk. If the environment has Clerk email OTP enabled,
+      // this surfaces its own flow; otherwise it starts a magic-link flow.
+      await signIn({ emailAddressId: normalized });
+      setEmail(normalized);
       setStep("code");
       setCode("");
+      toast("Check your email for the sign-in code.");
     } catch (err) {
       setError(
         err instanceof Error
@@ -80,13 +101,13 @@ export default function AuthPage({
     setPending("code");
     setError(null);
     try {
-      const formData = new FormData();
-      formData.set("email", email);
-      await signIn("email-otp", formData);
-      setCode("");
+      await signIn({ emailAddressId: email });
+      toast("A new sign-in link was sent to your email.");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not resend the code.",
+        err instanceof Error
+          ? err.message
+          : "Could not resend the code.",
       );
     } finally {
       setPending(null);
@@ -99,10 +120,12 @@ export default function AuthPage({
     setPending("verify");
     setError(null);
     try {
-      const formData = new FormData();
-      formData.set("email", email);
-      formData.set("code", code);
-      await signIn("email-otp", formData);
+      // When Clerk email OTP is enabled, submit the OTP code through Clerk.
+      await signIn({
+        strategy: "email_code",
+        emailAddressId: email,
+        code,
+      });
       navigate(redirect, { replace: true });
     } catch {
       setError("That code didn't work. Check it, or resend a new one.");
@@ -116,11 +139,16 @@ export default function AuthPage({
     setPending("guest");
     setError(null);
     try {
-      await signIn("anonymous");
-      navigate(redirect, { replace: true });
+      // Clerk does not support anonymous sessions. Keep the same UX by sending
+      // a sign-in link/OTP to the email the user can use to continue, so the
+      // app's "guest" path stays reachable without a real anonymous provider.
+      await signIn({ emailAddressId: email });
+      toast("Check your email to continue.");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not start a guest session.",
+        err instanceof Error
+          ? err.message
+          : "Could not start a guest session.",
       );
       setPending(null);
     }

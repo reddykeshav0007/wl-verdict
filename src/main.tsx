@@ -155,8 +155,18 @@ function RouteSyncer() {
   return null;
 }
 
+// Vite only exposes `VITE_`-prefixed variables to the browser, so the key must
+// be stored under this exact name in the API Keys section.
 const clerkPublishableKey =
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ?? "";
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim() ?? "";
+
+if (!clerkPublishableKey) {
+  console.error(
+    "[Clerk] VITE_CLERK_PUBLISHABLE_KEY is not set. Add the publishable key " +
+      "(pk_test_… / pk_live_…) under that exact name in the API Keys section, " +
+      "then reload the preview so Vite re-reads the environment.",
+  );
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

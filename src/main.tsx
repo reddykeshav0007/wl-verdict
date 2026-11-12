@@ -4,16 +4,11 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/site/AppShell";
 import { VlyToolbar } from "../vly-toolbar-readonly.tsx";
 import { ClerkProvider } from "@clerk/clerk-react";
-import {
-  ConvexReactClient,
-} from "convex/react";
-import {
-  ConvexProviderWithClerk,
-} from "convex/react-clerk";
-import {
-  useAuth as useClerkAuth,
-} from "@clerk/clerk-react";
 import React, { StrictMode, useEffect, lazy, Suspense } from "react";
+
+import { ConvexReactClient } from "convex/react";
+import { ConvexProviderWithClerk } from "convex/react-clerk";
+import { useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,

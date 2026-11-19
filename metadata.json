@@ -1,0 +1,8 @@
+{
+  "name": "W/L — Verdict Ledger",
+  "description": "W/L is where the internet judges startup ideas. Pitch an idea, vote W or L, and watch the community verdict form.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

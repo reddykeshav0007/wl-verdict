@@ -1,10 +1,7 @@
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { useAuth } from "@/hooks/use-auth";
 import { useMyVotes } from "@/hooks/use-my-votes";
-import { errorMessage } from "@/lib/errors";
+import { apiJson, notifyLedgerChanged } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { useMutation } from "convex/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -13,10 +10,6 @@ import { toast } from "sonner";
 
 type VoteType = "W" | "L";
 
-/**
- * One active vote per idea. Clicking the current verdict is a no-op, clicking
- * the other one switches it — both handled transactionally on the server.
- */
 export function VoteButtons({
   ideaId,
   wVotes,
@@ -25,16 +18,15 @@ export function VoteButtons({
   compact = false,
   tone = "light",
 }: {
-  ideaId: Id<"ideas">;
+  ideaId: string;
   wVotes: number;
   lVotes: number;
   layout?: "row" | "stack";
   compact?: boolean;
   tone?: "light" | "dark";
 }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, getToken } = useAuth();
   const { voteFor } = useMyVotes();
-  const castVote = useMutation(api.votes.cast);
   const navigate = useNavigate();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
@@ -53,16 +45,21 @@ export function VoteButtons({
     if (pending) return;
     setPending(voteType);
     try {
-      const result = await castVote({ ideaId, voteType });
+      const result = await apiJson<{ voteType: VoteType | null }>("/api/votes", {
+        method: "POST",
+        getToken,
+        body: { ideaId, voteType },
+      });
+      notifyLedgerChanged();
       setAnnouncement(
-        result.changed
-          ? voteType === "W"
-            ? "Your verdict: W. Build it."
-            : "Your verdict: L. Leave it."
-          : `You already voted ${voteType}.`,
+        result.voteType
+          ? `Your verdict: ${result.voteType}.`
+          : "Your vote was cleared.",
       );
-    } catch (error) {
-      toast.error(errorMessage(error, "Your vote didn't go through. Try again."));
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Your vote didn't go through.",
+      );
     } finally {
       setPending(null);
     }

@@ -1,20 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { CATEGORIES, type Category } from "@/lib/categories";
-import { errorMessage } from "@/lib/errors";
 import { usePageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "convex/react";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, ShieldAlert } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
+import { apiJson, notifyLedgerChanged } from "@/lib/api";
 
 const schema = z.object({
   title: z
@@ -94,10 +92,10 @@ export default function SubmitIdea() {
     path: "/submit",
   });
 
-  const { user } = useAuth();
-  const { profile } = useProfile();
   const navigate = useNavigate();
-  const createIdea = useMutation(api.ideas.create);
+  const { user, getToken } = useAuth();
+  const { profile } = useProfile() as { profile: { username: string } | null };
+  const isSuspended = user?.status === "suspended";
 
   const {
     register,
@@ -119,24 +117,40 @@ export default function SubmitIdea() {
 
   const values = watch();
 
-  const onSubmit = async (data: Values) => {
+  const onSubmit = async (formValues: Values) => {
     try {
-      const { slug } = await createIdea({
-        title: data.title,
-        shortDescription: data.shortDescription,
-        description: data.description,
-        category: data.category,
-        websiteUrl: data.websiteUrl?.trim() || undefined,
-      });
-      toast("Your idea is live. Let the internet decide.");
-      navigate(`/idea/${slug}`);
-    } catch (error) {
-      toast.error(errorMessage(error, "Your idea could not be published."));
+      const created = await apiJson<{ id: string; slug: string }>(
+        "/api/ideas",
+        {
+          method: "POST",
+          getToken,
+          body: formValues,
+        },
+      );
+      notifyLedgerChanged();
+      toast.success("Your idea is live.");
+      navigate(`/idea/${created.slug}`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not submit your idea.",
+      );
     }
   };
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-5 py-10 sm:px-8 sm:py-14">
+      {isSuspended && (
+        <div className="mb-8 flex items-start gap-3 border border-lose/35 bg-lose-soft/60 px-4 py-3 text-[12.5px] text-foreground">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-lose" />
+          <div>
+            <p className="font-semibold">Account suspended</p>
+            <p className="mt-0.5 text-muted-foreground">
+              {user?.suspendedReason ||
+                "Your account is suspended and cannot submit new ideas, vote, or comment."}
+            </p>
+          </div>
+        </div>
+      )}
       <header className="grid gap-6 border-b border-border pb-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="flex items-center gap-2.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">

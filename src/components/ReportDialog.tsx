@@ -8,11 +8,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
-import { errorMessage } from "@/lib/errors";
+import { apiJson } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { useMutation } from "convex/react";
 import { Flag, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -31,14 +29,13 @@ export function ReportDialog({
   targetId,
   label = "Report",
 }: {
-  targetType: "idea" | "comment";
+  targetType: "idea" | "comment" | "user";
   targetId: string;
   label?: string;
 }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, getToken } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const createReport = useMutation(api.reports.create);
 
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("spam");
@@ -58,22 +55,35 @@ export function ReportDialog({
   const submit = async () => {
     setPending(true);
     try {
-      await createReport({
-        targetType,
-        targetId,
-        reason,
-        details: details.trim() || undefined,
+      await apiJson("/api/reports", {
+        method: "POST",
+        getToken,
+        body: {
+          targetType,
+          targetId,
+          reason,
+          details: details.trim() || undefined,
+        },
       });
-      toast("Report sent. A moderator will take a look.");
+      toast.success("Report submitted to moderation.");
       setOpen(false);
       setDetails("");
       setReason("spam");
-    } catch (error) {
-      toast.error(errorMessage(error, "Could not send that report."));
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not send that report.",
+      );
     } finally {
       setPending(false);
     }
   };
+
+  const targetNoun =
+    targetType === "idea"
+      ? "this idea"
+      : targetType === "comment"
+        ? "this comment"
+        : "this account";
 
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
@@ -92,10 +102,10 @@ export function ReportDialog({
             Moderation
           </p>
           <DialogTitle className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.04em]">
-            Report {targetType === "idea" ? "this idea" : "this comment"}
+            Report {targetNoun}
           </DialogTitle>
           <DialogDescription>
-            Tell us what's wrong. Reports are private and reviewed by a human.
+            Tell us what&apos;s wrong. Reports are private and reviewed by a human.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,15 +1,14 @@
 import { CategoryFilter } from "@/components/idea/CategoryFilter";
 import { FeaturedIdeaCard } from "@/components/idea/FeaturedIdeaCard";
-import { IdeaCard } from "@/components/idea/IdeaCard";
+import { IdeaCard, type IdeaListItem } from "@/components/idea/IdeaCard";
 import { Button } from "@/components/ui/button";
-import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
+import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 import { FEED_TABS, type Category, type FeedSort } from "@/lib/categories";
 import { cn } from "@/lib/utils";
-import { useQuery } from "convex/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, PenLine } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 const EMPTY_COPY: Record<
@@ -91,12 +90,33 @@ export function IdeaFeed({
   const [sort, setSort] = useState<FeedSort>(initialSort);
   const [category, setCategory] = useState<Category | null>(null);
   const [limit, setLimit] = useState(pageSize);
+  const [ideas, setIdeas] = useState<IdeaListItem[] | undefined>(undefined);
 
-  const ideas = useQuery(api.ideas.feed, {
-    sort,
-    category: category ?? undefined,
-    limit,
-  });
+  useEffect(() => {
+    let active = true;
+    const fetchIdeas = async () => {
+      try {
+        const params = new URLSearchParams({
+          sort,
+          limit: String(limit),
+        });
+        if (category) params.set("category", category);
+        const rows = await apiJson<IdeaListItem[]>(`/api/ideas?${params}`);
+        if (active) setIdeas(rows);
+      } catch {
+        if (active) setIdeas([]);
+      }
+    };
+    void fetchIdeas();
+    const onChange = () => {
+      void fetchIdeas();
+    };
+    window.addEventListener(LEDGER_CHANGED_EVENT, onChange);
+    return () => {
+      active = false;
+      window.removeEventListener(LEDGER_CHANGED_EVENT, onChange);
+    };
+  }, [sort, category, limit]);
 
   const empty = ideas !== undefined && ideas.length === 0;
   const emptyCopy = EMPTY_COPY[sort];
@@ -123,6 +143,7 @@ export function IdeaFeed({
 
   return (
     <div>
+
       {heading && (
         <h2 className="mb-5 font-display text-[30px] font-semibold leading-none tracking-[-0.04em] sm:text-[34px]">
           {heading}

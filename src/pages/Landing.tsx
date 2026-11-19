@@ -1,14 +1,15 @@
 import { FeaturedIdeaCard } from "@/components/idea/FeaturedIdeaCard";
 import { IdeaFeed } from "@/components/idea/IdeaFeed";
+import { type IdeaListItem } from "@/components/idea/IdeaCard";
 import { Brand } from "@/components/site/Brand";
 import { Button } from "@/components/ui/button";
-import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
+import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 import { formatCount } from "@/lib/format";
 import { usePageMeta } from "@/lib/seo";
-import { useQuery } from "convex/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, PenLine } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -80,12 +81,48 @@ export default function Landing() {
   });
 
   const { isAuthenticated } = useAuth();
-  const stats = useQuery(api.ideas.communityStats);
-  const featured = useQuery(api.ideas.feed, { sort: "featured", limit: 1 });
+  const [stats, setStats] = useState<
+    { ideas: number; votes: number; comments: number } | undefined
+  >(undefined);
+  const [featured, setFeatured] = useState<IdeaListItem[] | undefined>(
+    undefined,
+  );
   const reduceMotion = useReducedMotion();
   const pitchHref = isAuthenticated ? "/submit" : "/auth?returnTo=%2Fsubmit";
   const featuredIdea = featured?.[0];
   const emptyLedger = stats !== undefined && stats.ideas === 0;
+
+  useEffect(() => {
+    let active = true;
+    const fetchLanding = async () => {
+      try {
+        const [nextStats, nextFeatured] = await Promise.all([
+          apiJson<{ ideas: number; votes: number; comments: number }>(
+            "/api/stats",
+          ),
+          apiJson<IdeaListItem[]>("/api/ideas?sort=featured&limit=1"),
+        ]);
+        if (active) {
+          setStats(nextStats);
+          setFeatured(nextFeatured);
+        }
+      } catch {
+        if (active) {
+          setStats({ ideas: 0, votes: 0, comments: 0 });
+          setFeatured([]);
+        }
+      }
+    };
+    void fetchLanding();
+    const onChange = () => {
+      void fetchLanding();
+    };
+    window.addEventListener(LEDGER_CHANGED_EVENT, onChange);
+    return () => {
+      active = false;
+      window.removeEventListener(LEDGER_CHANGED_EVENT, onChange);
+    };
+  }, []);
 
   const reveal = (delay = 0) =>
     reduceMotion

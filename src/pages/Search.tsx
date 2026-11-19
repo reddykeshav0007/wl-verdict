@@ -1,12 +1,11 @@
-import { IdeaCard } from "@/components/idea/IdeaCard";
+import { IdeaCard, type IdeaListItem } from "@/components/idea/IdeaCard";
 import { UserAvatar } from "@/components/site/UserAvatar";
 import { Button } from "@/components/ui/button";
-import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
+import { apiJson } from "@/lib/api";
 import { usePageMeta } from "@/lib/seo";
-import { useQuery } from "convex/react";
 import { ArrowUpRight, Search as SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 const SUGGESTIONS = ["AI", "SaaS", "marketplace", "climate"];
@@ -33,20 +32,47 @@ export default function Search() {
   const [syncedTerm, setSyncedTerm] = useState(term);
   const { isAuthenticated } = useAuth();
   const ready = term.length >= 2;
+  const [loaded, setLoaded] = useState<{
+    term: string;
+    ideas: IdeaListItem[];
+    people: Array<{ username: string; displayName: string; avatarUrl?: string }>;
+  } | null>(null);
 
   if (term !== syncedTerm) {
     setSyncedTerm(term);
     setInput(term);
   }
 
-  const ideas = useQuery(
-    api.ideas.search,
-    ready ? { term, limit: 24 } : "skip",
-  );
-  const people = useQuery(
-    api.profiles.searchByUsername,
-    ready ? { term } : "skip",
-  );
+  useEffect(() => {
+    if (!ready) return;
+    const controller = new AbortController();
+    void apiJson<{
+      ideas: IdeaListItem[];
+      people: Array<{ username: string; displayName: string; avatarUrl?: string }>;
+    }>(`/api/search?q=${encodeURIComponent(term)}`, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        setLoaded({ term, ideas: res.ideas, people: res.people });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoaded({ term, ideas: [], people: [] });
+        }
+      });
+    return () => controller.abort();
+  }, [ready, term]);
+
+  const ideas = !ready
+    ? undefined
+    : loaded?.term === term
+      ? loaded.ideas
+      : undefined;
+  const people = !ready
+    ? undefined
+    : loaded?.term === term
+      ? loaded.people
+      : undefined;
 
   usePageMeta({
     title: term ? `Search: ${term} — W/L` : "Search — W/L",

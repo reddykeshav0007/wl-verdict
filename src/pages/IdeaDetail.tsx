@@ -1,11 +1,12 @@
 import { Comments } from "@/components/comments/Comments";
+import type { IdeaListItem } from "@/components/idea/IdeaCard";
 import { VerdictBar } from "@/components/idea/VerdictBar";
 import { VoteButtons } from "@/components/idea/VoteButtons";
 import { ReportDialog } from "@/components/ReportDialog";
 import { UserAvatar } from "@/components/site/UserAvatar";
 import { Button } from "@/components/ui/button";
-import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
+import type { Category } from "@/lib/categories";
 import {
   formatCount,
   formatDate,
@@ -15,7 +16,6 @@ import {
 } from "@/lib/format";
 import { SITE_URL, usePageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { useQuery } from "convex/react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -25,9 +25,10 @@ import {
   ShieldAlert,
   Twitter,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
+import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 
 function DetailSkeleton() {
   return (
@@ -58,10 +59,66 @@ function DetailSkeleton() {
   );
 }
 
+type IdeaDetailData = {
+  idea: {
+    _id: string;
+    _creationTime: number;
+    title: string;
+    slug: string;
+    shortDescription: string;
+    description: string;
+    category: Category;
+    websiteUrl?: string;
+    status: "published" | "hidden";
+    wVotes: number;
+    lVotes: number;
+  };
+  author: {
+    clerkUserId?: string;
+    username: string;
+    displayName: string;
+    avatarUrl?: string;
+    bio?: string;
+    ideasCount?: number;
+  };
+  isOwner: boolean;
+  viewerIsAdmin: boolean;
+  related?: IdeaListItem[];
+};
+
 export default function IdeaDetail() {
   const { slug = "" } = useParams();
-  const { user } = useAuth();
-  const data = useQuery(api.ideas.getBySlug, { slug });
+  const { user, getToken, isAuthenticated } = useAuth();
+  const [loaded, setLoaded] = useState<{
+    slug: string;
+    data: IdeaDetailData | null;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const fetchDetail = async () => {
+      try {
+        const result = await apiJson<IdeaDetailData>(
+          `/api/ideas/${encodeURIComponent(slug)}`,
+          isAuthenticated ? { getToken } : undefined,
+        );
+        if (active) setLoaded({ slug, data: result });
+      } catch {
+        if (active) setLoaded({ slug, data: null });
+      }
+    };
+    void fetchDetail();
+    const onChange = () => {
+      void fetchDetail();
+    };
+    window.addEventListener(LEDGER_CHANGED_EVENT, onChange);
+    return () => {
+      active = false;
+      window.removeEventListener(LEDGER_CHANGED_EVENT, onChange);
+    };
+  }, [slug, isAuthenticated, getToken]);
+
+  const data = loaded?.slug === slug ? loaded.data : undefined;
 
   const idea = data?.idea;
   const total = idea ? idea.wVotes + idea.lVotes : 0;
@@ -74,21 +131,13 @@ export default function IdeaDetail() {
     type: "article",
   });
 
-  const authorProfile = useQuery(
-    api.profiles.byUsername,
-    data ? { username: data.author.username } : "skip",
-  );
-
-  const related = useQuery(
-    api.ideas.feed,
-    idea
-      ? { sort: "trending", category: idea.category, limit: 5 }
-      : "skip",
-  );
-  const relatedIdeas =
-    related && idea
-      ? related.filter((entry) => entry._id !== idea._id).slice(0, 3)
-      : [];
+  const authorProfile = data?.author
+    ? {
+        profile: { bio: data.author.bio },
+        stats: { ideas: data.author.ideasCount ?? 1 },
+      }
+    : null;
+  const relatedIdeas = data?.related ?? [];
 
   const ideaId = data?.idea._id;
   useEffect(() => {

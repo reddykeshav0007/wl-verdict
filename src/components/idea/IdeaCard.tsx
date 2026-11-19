@@ -1,6 +1,5 @@
 import { VerdictBar } from "@/components/idea/VerdictBar";
 import { VoteButtons } from "@/components/idea/VoteButtons";
-import type { Id } from "@/convex/_generated/dataModel";
 import type { Category } from "@/lib/categories";
 import { formatCount, initials, pluralize, relativeTime, splitPercentages } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -8,7 +7,7 @@ import { ArrowUpRight, MessageSquare } from "lucide-react";
 import { Link } from "react-router";
 
 export type IdeaListItem = {
-  _id: Id<"ideas">;
+  _id: string;
   _creationTime: number;
   title: string;
   slug: string;

@@ -2,13 +2,10 @@ import "@vly-ai/integrations";
 import { Toaster } from "@/components/ui/sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/site/AppShell";
+import { AuthBridge } from "@/components/AuthBridge";
 import { VlyToolbar } from "../vly-toolbar-readonly.tsx";
-import { ClerkProvider } from "@clerk/clerk-react";
 import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 
-import { ConvexReactClient } from "convex/react";
-import { ConvexProviderWithClerk } from "convex/react-clerk";
-import { useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -18,41 +15,6 @@ import {
 } from "react-router";
 import { Loader2 } from "lucide-react";
 import "./index.css";
-
-/**
- * Bridge the Clerk provider into Convex's auth-aware provider shape.
- *
- * `@convex-dev/auth/react` in this install exposes `ConvexAuthProvider` but
- * not `ConvexProviderWithClerk`. We therefore compose the providers ourselves:
- *
- *   - `<ClerkProvider>` supplies Clerk context.
- *   - `@clerk/clerk-react` `useAuth()` is Clerk-backed.
- *   - `ConvexProviderWithAuth` drives Convex's auth state from the Clerk-
- *     derived token stream.
- *
- * This keeps the Convex JWT flow tied to Clerk while using only the symbols
- * actually resolved from the installed packages.
- */
-// This provider is a thin bridge so the app shell can keep using the same
-// Convex auth state shape that the rest of the app already expects, while the
-// real identity source is Clerk (see `src/hooks/use-clerk-auth.ts`).
-//
-// `@convex-dev/auth/react` in this install exposes `ConvexAuthProvider` but not
-// `ConvexProviderWithClerk`. We therefore wrap Convex's
-// `ConvexProviderWithAuth` ourselves and feed it the Clerk-backed token stream.
-function ClerkBackedConvexAuthProvider(props: {
-  children?: React.ReactNode;
-  client: ConvexReactClient;
-}) {
-  return (
-    <ConvexProviderWithClerk
-      client={props.client}
-      useAuth={useClerkAuth}
-    >
-      {props.children}
-    </ConvexProviderWithClerk>
-  );
-}
 
 // Lazy load route components for better code splitting
 const Landing = lazy(() => import("./pages/Landing.tsx"));
@@ -64,6 +26,7 @@ const ProfilePage = lazy(() => import("./pages/Profile.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
+const SsoCallback = lazy(() => import("./pages/SsoCallback.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 function RouteLoading() {
@@ -130,8 +93,6 @@ class RootErrorBoundary extends React.Component<
   }
 }
 
-const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
-
 function RouteSyncer() {
   const location = useLocation();
   useEffect(() => {
@@ -161,7 +122,7 @@ const clerkPublishableKey =
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim() ?? "";
 
 if (!clerkPublishableKey) {
-  console.error(
+  console.warn(
     "[Clerk] VITE_CLERK_PUBLISHABLE_KEY is not set. Add the publishable key " +
       "(pk_test_… / pk_live_…) under that exact name in the API Keys section, " +
       "then reload the preview so Vite re-reads the environment.",
@@ -174,8 +135,7 @@ createRoot(document.getElementById("root")!).render(
       <ToolbarErrorBoundary>
         <VlyToolbar />
       </ToolbarErrorBoundary>
-      <ClerkProvider publishableKey={clerkPublishableKey}>
-        <ClerkBackedConvexAuthProvider client={convex}>
+      <AuthBridge publishableKey={clerkPublishableKey}>
           <BrowserRouter>
             <RouteSyncer />
             <Suspense fallback={<RouteLoading />}>
@@ -232,12 +192,12 @@ createRoot(document.getElementById("root")!).render(
                   path="/auth"
                   element={<AuthPage redirectAfterAuth="/dashboard" />}
                 />
+                <Route path="/sso-callback" element={<SsoCallback />} />
               </Routes>
             </Suspense>
           </BrowserRouter>
           <Toaster />
-        </ClerkBackedConvexAuthProvider>
-      </ClerkProvider>
+      </AuthBridge>
     </RootErrorBoundary>
   </StrictMode>,
 );

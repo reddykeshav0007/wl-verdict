@@ -1,8 +1,7 @@
-import { api } from "@/convex/_generated/api";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useQuery } from "convex/react";
+import { apiJson } from "@/lib/api";
 import { ArrowUpRight, Loader2, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import {
   Dialog,
@@ -10,6 +9,20 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+
+type SearchIdeaItem = {
+  _id: string;
+  slug: string;
+  title: string;
+  category: string;
+  wVotes: number;
+  lVotes: number;
+};
+
+type SearchPersonItem = {
+  username: string;
+  displayName: string;
+};
 
 export function SearchDialog({
   open,
@@ -21,16 +34,45 @@ export function SearchDialog({
   const [term, setTerm] = useState("");
   const debounced = useDebouncedValue(term, 200);
   const navigate = useNavigate();
-  const ready = debounced.trim().length >= 2;
+  const trimmed = debounced.trim();
+  const ready = trimmed.length >= 2;
 
-  const ideas = useQuery(
-    api.ideas.search,
-    ready ? { term: debounced.trim(), limit: 6 } : "skip",
-  );
-  const people = useQuery(
-    api.profiles.searchByUsername,
-    ready ? { term: debounced.trim() } : "skip",
-  );
+  const [loaded, setLoaded] = useState<{
+    query: string;
+    ideas: SearchIdeaItem[];
+    people: SearchPersonItem[];
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open || !ready) return;
+    const controller = new AbortController();
+    void apiJson<{
+      ideas: SearchIdeaItem[];
+      people: SearchPersonItem[];
+    }>(`/api/search?q=${encodeURIComponent(trimmed)}`, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        setLoaded({ query: trimmed, ideas: res.ideas, people: res.people });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoaded({ query: trimmed, ideas: [], people: [] });
+        }
+      });
+    return () => controller.abort();
+  }, [open, ready, trimmed]);
+
+  const ideas = !ready
+    ? undefined
+    : loaded?.query === trimmed
+      ? loaded.ideas
+      : undefined;
+  const people = !ready
+    ? undefined
+    : loaded?.query === trimmed
+      ? loaded.people
+      : undefined;
 
   const handleOpenChange = (next: boolean) => {
     if (!next) setTerm("");

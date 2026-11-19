@@ -13,28 +13,35 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
-import { errorMessage } from "@/lib/errors";
+import { apiJson, LEDGER_CHANGED_EVENT, notifyLedgerChanged } from "@/lib/api";
 import { formatCount, pluralize, relativeTime } from "@/lib/format";
-import { useMutation, useQuery } from "convex/react";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { toast } from "sonner";
 
 const MAX_LENGTH = 1000;
 
-export function Comments({ ideaId }: { ideaId: Id<"ideas"> }) {
-  const { isAuthenticated, user } = useAuth();
-  const { profile } = useProfile();
+type CommentItem = {
+  _id: string;
+  _creationTime: number;
+  updatedAt: number;
+  userId: string;
+  content: string;
+  author: {
+    username: string;
+    displayName: string;
+    avatarUrl?: string;
+  };
+};
+
+export function Comments({ ideaId }: { ideaId: string }) {
+  const { isAuthenticated, user, getToken } = useAuth();
+  const { profile } = useProfile() as { profile: { username: string } | null };
   const location = useLocation();
-  const comments = useQuery(api.comments.list, { ideaId });
-  const addComment = useMutation(api.comments.add);
-  const editComment = useMutation(api.comments.edit);
-  const removeComment = useMutation(api.comments.remove);
+  const [comments, setComments] = useState<CommentItem[] | undefined>(undefined);
 
   const [content, setContent] = useState("");
   const [posting, setPosting] = useState(false);
@@ -47,16 +54,46 @@ export function Comments({ ideaId }: { ideaId: Id<"ideas"> }) {
   const signInHref = `/auth?returnTo=${encodeURIComponent(returnTo)}`;
   const isAdmin = user?.role === "admin";
 
+  useEffect(() => {
+    let active = true;
+    const fetchComments = async () => {
+      try {
+        const items = await apiJson<CommentItem[]>(
+          `/api/ideas/${ideaId}/comments`,
+        );
+        if (active) setComments(items);
+      } catch {
+        if (active) setComments([]);
+      }
+    };
+    void fetchComments();
+    const onChange = () => {
+      void fetchComments();
+    };
+    window.addEventListener(LEDGER_CHANGED_EVENT, onChange);
+    return () => {
+      active = false;
+      window.removeEventListener(LEDGER_CHANGED_EVENT, onChange);
+    };
+  }, [ideaId]);
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!content.trim() || posting) return;
     setPosting(true);
     try {
-      await addComment({ ideaId, content: content.trim() });
+      await apiJson("/api/comments", {
+        method: "POST",
+        getToken,
+        body: { ideaId, content: content.trim() },
+      });
       setContent("");
-      toast("Comment posted.");
-    } catch (error) {
-      toast.error(errorMessage(error, "Your comment didn't post. Try again."));
+      notifyLedgerChanged();
+      toast.success("Argument posted.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not post your comment.",
+      );
     } finally {
       setPosting(false);
     }
@@ -71,14 +108,18 @@ export function Comments({ ideaId }: { ideaId: Id<"ideas"> }) {
     if (!editContent.trim() || savingEdit) return;
     setSavingEdit(true);
     try {
-      await editComment({
-        commentId: id as Id<"comments">,
-        content: editContent.trim(),
+      await apiJson(`/api/comments/${id}`, {
+        method: "PATCH",
+        getToken,
+        body: { content: editContent.trim() },
       });
       setEditingId(null);
-      toast("Comment updated.");
-    } catch (error) {
-      toast.error(errorMessage(error, "Could not update that comment."));
+      notifyLedgerChanged();
+      toast.success("Comment updated.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update comment.",
+      );
     } finally {
       setSavingEdit(false);
     }
@@ -87,10 +128,16 @@ export function Comments({ ideaId }: { ideaId: Id<"ideas"> }) {
   const deleteComment = async (id: string) => {
     setDeletingId(id);
     try {
-      await removeComment({ commentId: id as Id<"comments"> });
-      toast("Comment removed.");
-    } catch (error) {
-      toast.error(errorMessage(error, "Could not remove that comment."));
+      await apiJson(`/api/comments/${id}`, {
+        method: "DELETE",
+        getToken,
+      });
+      notifyLedgerChanged();
+      toast.success("Comment removed.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not remove comment.",
+      );
     } finally {
       setDeletingId(null);
     }

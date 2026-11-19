@@ -9,18 +9,25 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/convex/_generated/api";
-import type { Doc } from "@/convex/_generated/dataModel";
+import { useAuth } from "@/hooks/use-auth";
+import { apiJson, notifyLedgerChanged } from "@/lib/api";
 import { CATEGORIES, type Category } from "@/lib/categories";
-import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
-import { useMutation } from "convex/react";
 import { Loader2, Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
-  const updateIdea = useMutation(api.ideas.update);
+export type EditableIdea = {
+  _id: string;
+  title: string;
+  shortDescription: string;
+  description: string;
+  category: string;
+  websiteUrl?: string;
+};
+
+export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
+  const { getToken } = useAuth();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState(idea.title);
   const [shortDescription, setShortDescription] = useState(
@@ -50,18 +57,24 @@ export function EditIdeaDialog({ idea }: { idea: Doc<"ideas"> }) {
     if (pending) return;
     setPending(true);
     try {
-      await updateIdea({
-        ideaId: idea._id,
-        title,
-        shortDescription,
-        description,
-        category,
-        websiteUrl: websiteUrl.trim() || undefined,
+      await apiJson(`/api/ideas/${idea._id}`, {
+        method: "PATCH",
+        getToken,
+        body: {
+          title,
+          shortDescription,
+          description,
+          category,
+          websiteUrl,
+        },
       });
-      toast("Idea updated.");
+      notifyLedgerChanged();
+      toast.success("Idea updated.");
       setOpen(false);
-    } catch (error) {
-      toast.error(errorMessage(error, "Could not update this idea."));
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update this idea.",
+      );
     } finally {
       setPending(false);
     }

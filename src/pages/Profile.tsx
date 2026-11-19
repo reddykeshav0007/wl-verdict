@@ -1,13 +1,35 @@
-import { IdeaCard } from "@/components/idea/IdeaCard";
+import { IdeaCard, type IdeaListItem } from "@/components/idea/IdeaCard";
+import { ReportDialog } from "@/components/ReportDialog";
 import { UserAvatar } from "@/components/site/UserAvatar";
 import { Button } from "@/components/ui/button";
-import { api } from "@/convex/_generated/api";
+import { useAuth } from "@/hooks/use-auth";
+import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 import { formatCount, formatDate, splitPercentages } from "@/lib/format";
 import { usePageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { useQuery } from "convex/react";
 import { ArrowUpRight, PenLine } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+
+type ProfilePageData = {
+  profile: {
+    clerkUserId: string;
+    username: string;
+    displayName: string;
+    bio?: string;
+    avatarUrl?: string;
+    _creationTime: number;
+  };
+  stats: {
+    ideas: number;
+    votesReceived: number;
+    wVotes: number;
+    lVotes: number;
+    votesCast: number;
+  };
+  isOwner: boolean;
+  ideas: Array<Omit<IdeaListItem, "author"> & { status: "published" | "hidden" }>;
+};
 
 function ProfileSkeleton() {
   return (
@@ -46,10 +68,37 @@ function ProfileSkeleton() {
 
 export default function Profile() {
   const { username = "" } = useParams();
-  const data = useQuery(
-    api.profiles.byUsername,
-    username ? { username } : "skip",
-  );
+  const { isAuthenticated, getToken } = useAuth();
+  const [loaded, setLoaded] = useState<{
+    username: string;
+    data: ProfilePageData | null;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const fetchProfile = async () => {
+      try {
+        const res = await apiJson<ProfilePageData>(
+          `/api/profiles/${encodeURIComponent(username)}`,
+          isAuthenticated ? { getToken } : undefined,
+        );
+        if (active) setLoaded({ username, data: res });
+      } catch {
+        if (active) setLoaded({ username, data: null });
+      }
+    };
+    void fetchProfile();
+    const onChange = () => {
+      void fetchProfile();
+    };
+    window.addEventListener(LEDGER_CHANGED_EVENT, onChange);
+    return () => {
+      active = false;
+      window.removeEventListener(LEDGER_CHANGED_EVENT, onChange);
+    };
+  }, [username, isAuthenticated, getToken]);
+
+  const data = loaded?.username === username ? loaded.data : undefined;
 
   usePageMeta({
     title: data
@@ -142,7 +191,7 @@ export default function Profile() {
           )}
         </div>
 
-        {isOwner && (
+        {isOwner ? (
           <div className="flex flex-wrap gap-2 lg:justify-end">
             <Button asChild size="sm" className="h-9 gap-1.5 px-3.5">
               <Link to="/submit">
@@ -154,7 +203,15 @@ export default function Profile() {
               <Link to="/dashboard#profile">Edit profile</Link>
             </Button>
           </div>
-        )}
+        ) : isAuthenticated ? (
+          <div className="flex items-center lg:justify-end">
+            <ReportDialog
+              targetType="user"
+              targetId={profile.clerkUserId}
+              label="Report account"
+            />
+          </div>
+        ) : null}
       </header>
 
       <div className="grid grid-cols-2 border-b border-border sm:grid-cols-4">

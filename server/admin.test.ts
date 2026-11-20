@@ -21,6 +21,7 @@ import {
 } from "./adminService.ts";
 import { createApiApp } from "./app.ts";
 import { HttpError } from "./errors.ts";
+import { createPublicService } from "./publicService.ts";
 import type { DbUserRow } from "./schema.ts";
 import { isBootstrapAdmin } from "./schema.ts";
 
@@ -448,6 +449,9 @@ function createStatefulTestBackend() {
     ) {
       const rep = reports.find((r) => r.id === reportId);
       if (!rep) throw new HttpError(404, "Report not found.");
+      if (rep.status === "resolved" || rep.status === "dismissed") {
+        throw new HttpError(409, `This report has already been ${rep.status}.`);
+      }
       rep.status = status;
       rep.resolvedBy = admin.clerkUserId;
       rep.resolvedAt = new Date().toISOString();
@@ -1229,6 +1233,18 @@ test("executes all admin dashboard endpoints, pagination, filters, details, mode
     assert.equal(repRes.status, 200);
     assert.equal(backend.reports[0]!.status, "resolved");
 
+    // Re-dismissing or reverting an already finalized report must be rejected (409)
+    const corruptRepRes = await fetch(
+      `${baseUrl}/api/admin/reports/${backend.REPORT_ID}`,
+      {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ status: "dismissed" }),
+      },
+    );
+    assert.equal(corruptRepRes.status, 409);
+    assert.equal(backend.reports[0]!.status, "resolved");
+
     // 8. Platform settings diagnostics (no secrets exposed)
     const settingsRes = await fetch(`${baseUrl}/api/admin/settings`, {
       headers: { Authorization: `Bearer ${adminToken}` },
@@ -1418,4 +1434,119 @@ test("createAdminService executes SQL transactions, report review, and settings 
   assert.equal(settings.tables.length, 6);
   assert.equal(settings.tables[0]!.rowCount, 5);
   assert.equal(settings.tables[1]!.rowCount, 12);
+
+  // Verify LIKE wildcard characters in search input are safely escaped
+  await svc.listAdminIdeas(adminCtx, { search: "100%_test\\path", page: 1, limit: 20 });
+  const searchQuery = queries.find((q) => q.text.includes("ESCAPE '\\'"));
+  assert.ok(searchQuery, "Expected SQL LIKE ESCAPE clause");
+  assert.equal(searchQuery!.values[0], "%100\\%\\_test\\\\path%");
+});
+
+test("createAdminService rejects overriding already resolved/dismissed reports with 409", async () => {
+  const txMock: Queryable = {
+    async query<T extends QueryResultRow = QueryResultRow>(): Promise<
+      QueryResult<T>
+    > {
+      return {
+        rows: [
+          {
+            id: "33333333-3333-4333-8333-333333333333",
+            status: "resolved",
+            target_type: "idea",
+            target_id: "11111111-1111-4111-8111-111111111111",
+            reason: "spam",
+          } as unknown as T,
+        ],
+        command: "SELECT",
+        rowCount: 1,
+        oid: 0,
+        fields: [],
+      };
+    },
+  };
+  const dbAdapter: AdminDbAdapter = {
+    async ensureReady() {},
+    async query<T extends QueryResultRow = QueryResultRow>() {
+      return {
+        rows: [] as T[],
+        command: "SELECT",
+        rowCount: 0,
+        oid: 0,
+        fields: [],
+      };
+    },
+    async withTransaction<T>(fn: (tx: Queryable) => Promise<T>) {
+      return fn(txMock);
+    },
+  };
+
+  const svc = createAdminService(dbAdapter);
+  await assert.rejects(
+    svc.resolveAdminReport(
+      { clerkUserId: "user_admin_1", username: "admin", role: "admin" },
+      "33333333-3333-4333-8333-333333333333",
+      "dismissed",
+    ),
+    (err: unknown) => err instanceof HttpError && err.status === 409,
+  );
+});
+
+test("public listIdeaComments hides comments on hidden/removed ideas from anonymous viewers", async () => {
+  const dbAdapter: AdminDbAdapter = {
+    async ensureReady() {},
+    async query<T extends QueryResultRow = QueryResultRow>(text: string) {
+      if (text.includes("FROM public.ideas")) {
+        return {
+          rows: [
+            {
+              id: "11111111-1111-4111-8111-111111111111",
+              clerk_user_id: "user_owner",
+              status: "hidden",
+            } as unknown as T,
+          ],
+          command: "SELECT",
+          rowCount: 1,
+          oid: 0,
+          fields: [],
+        };
+      }
+      return {
+        rows: [
+          {
+            id: "22222222-2222-4222-8222-222222222222",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            clerk_user_id: "user_commenter",
+            content: "Hidden comment",
+            username: "commenter",
+            display_name: "Commenter",
+            avatar_url: null,
+          } as unknown as T,
+        ],
+        command: "SELECT",
+        rowCount: 1,
+        oid: 0,
+        fields: [],
+      };
+    },
+    async withTransaction<T>(fn: (tx: Queryable) => Promise<T>) {
+      return fn(this);
+    },
+  };
+
+  const pub = createPublicService(dbAdapter);
+  const anon = await pub.listIdeaComments("11111111-1111-4111-8111-111111111111");
+  assert.equal(anon.length, 0);
+
+  const owner = await pub.listIdeaComments("11111111-1111-4111-8111-111111111111", {
+    clerkUserId: "user_owner",
+    isAdmin: false,
+  });
+  assert.equal(owner.length, 1);
+
+  const admin = await pub.listIdeaComments("11111111-1111-4111-8111-111111111111", {
+    clerkUserId: "user_admin",
+    isAdmin: true,
+  });
+  assert.equal(admin.length, 1);
 });

@@ -66,11 +66,9 @@ export function createRequireActiveUser(deps?: {
       req.dbUser = user;
       next();
     } catch (err) {
+      console.error("[auth] Failed to verify active user status:", err);
       res.status(500).json({
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to verify user account status.",
+        error: "Failed to verify user account status.",
       });
     }
   };
@@ -149,11 +147,9 @@ export function createRequireAdmin(deps?: {
       };
       next();
     } catch (err) {
+      console.error("[auth] Failed to verify administrator authorization:", err);
       res.status(500).json({
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to verify administrator authorization.",
+        error: "Failed to verify administrator authorization.",
       });
     }
   };

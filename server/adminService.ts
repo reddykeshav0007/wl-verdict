@@ -117,6 +117,10 @@ function buildPaginationMeta(
   };
 }
 
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
 export interface AdminStatsSummary {
   totalIdeas: number;
   publishedIdeas: number;
@@ -406,9 +410,9 @@ export function createAdminService(
       conditions.push(`i.featured = FALSE`);
     }
     if (search) {
-      params.push(`%${search}%`);
+      params.push(`%${escapeLikePattern(search)}%`);
       conditions.push(
-        `(i.title ILIKE $${params.length} OR i.category ILIKE $${params.length} OR u.username ILIKE $${params.length} OR i.slug ILIKE $${params.length})`,
+        `(i.title ILIKE $${params.length} ESCAPE '\\' OR i.category ILIKE $${params.length} ESCAPE '\\' OR u.username ILIKE $${params.length} ESCAPE '\\' OR i.slug ILIKE $${params.length} ESCAPE '\\')`,
       );
     }
 
@@ -533,9 +537,9 @@ export function createAdminService(
       conditions.push(`l.action = $${params.length}`);
     }
     if (search) {
-      params.push(`%${search}%`);
+      params.push(`%${escapeLikePattern(search)}%`);
       conditions.push(
-        `(l.action ILIKE $${params.length} OR l.target_id ILIKE $${params.length} OR l.actor_clerk_user_id ILIKE $${params.length} OR COALESCE(u.username, '') ILIKE $${params.length} OR l.metadata::text ILIKE $${params.length})`,
+        `(l.action ILIKE $${params.length} ESCAPE '\\' OR l.target_id ILIKE $${params.length} ESCAPE '\\' OR l.actor_clerk_user_id ILIKE $${params.length} ESCAPE '\\' OR COALESCE(u.username, '') ILIKE $${params.length} ESCAPE '\\' OR l.metadata::text ILIKE $${params.length} ESCAPE '\\')`,
       );
     }
 
@@ -1065,7 +1069,7 @@ export function createAdminService(
       return db.withTransaction(async (tx) => {
         const existing = await tx.query<{
           id: string;
-          status: string;
+          status: "open" | "reviewed" | "resolved" | "dismissed";
           target_type: string;
           target_id: string;
           reason: string;
@@ -1073,13 +1077,25 @@ export function createAdminService(
           `SELECT id, status, target_type, target_id, reason
            FROM public.reports
            WHERE id = $1
-           LIMIT 1`,
+           LIMIT 1
+           FOR UPDATE`,
           [reportId],
         );
 
         const row = existing.rows[0];
         if (!row) {
           throw new HttpError(404, "Report not found.");
+        }
+
+        if (row.status === "resolved" || row.status === "dismissed") {
+          throw new HttpError(
+            409,
+            `This report has already been ${row.status}.`,
+          );
+        }
+
+        if (row.status === "reviewed" && status === "reviewed") {
+          return { id: row.id, status: "reviewed" };
         }
 
         const updated = await tx.query<{
@@ -1162,9 +1178,9 @@ export function createAdminService(
         );
       }
       if (search) {
-        params.push(`%${search}%`);
+        params.push(`%${escapeLikePattern(search)}%`);
         conditions.push(
-          `(c.content ILIKE $${params.length} OR u.username ILIKE $${params.length} OR i.title ILIKE $${params.length})`,
+          `(c.content ILIKE $${params.length} ESCAPE '\\' OR u.username ILIKE $${params.length} ESCAPE '\\' OR i.title ILIKE $${params.length} ESCAPE '\\')`,
         );
       }
 
@@ -1354,9 +1370,9 @@ export function createAdminService(
         conditions.push(`u.status = $${params.length}`);
       }
       if (search) {
-        params.push(`%${search}%`);
+        params.push(`%${escapeLikePattern(search)}%`);
         conditions.push(
-          `(u.username ILIKE $${params.length} OR u.display_name ILIKE $${params.length} OR COALESCE(u.email, '') ILIKE $${params.length} OR u.clerk_user_id ILIKE $${params.length})`,
+          `(u.username ILIKE $${params.length} ESCAPE '\\' OR u.display_name ILIKE $${params.length} ESCAPE '\\' OR COALESCE(u.email, '') ILIKE $${params.length} ESCAPE '\\' OR u.clerk_user_id ILIKE $${params.length} ESCAPE '\\')`,
         );
       }
 

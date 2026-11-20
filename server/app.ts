@@ -224,8 +224,8 @@ export function createApiApp(deps: AppDependencies = {}) {
           publicTables = await listTables();
         }
       } catch (err) {
-        databaseError =
-          err instanceof Error ? err.message : "Database connection failed.";
+        console.error("[health] Database check failed:", err);
+        databaseError = "Database connectivity check failed.";
       }
     }
 
@@ -342,11 +342,9 @@ export function createApiApp(deps: AppDependencies = {}) {
           identity,
         });
       } catch (err) {
+        console.error("[protected/me] Database lookup failed:", err);
         res.status(500).json({
-          error:
-            err instanceof Error
-              ? err.message
-              : "Protected Neon query failed.",
+          error: "Protected database verification failed.",
         });
       }
     },
@@ -417,7 +415,7 @@ export function createApiApp(deps: AppDependencies = {}) {
         }
         const slug = z.string().trim().min(1).max(160).parse(req.params.slug);
         let isAdmin = false;
-        if (req.clerkAuth) {
+        if (req.clerkAuth && checkAdminConfigured()) {
           try {
             const dbUser = await resolveUser(
               req.clerkAuth.clerkUserId,
@@ -446,19 +444,41 @@ export function createApiApp(deps: AppDependencies = {}) {
     },
   );
 
-  app.get("/api/ideas/:id/comments", async (req, res, next) => {
-    try {
-      if (!dbConfiguredFn()) {
-        res.json([]);
-        return;
+  app.get(
+    "/api/ideas/:id/comments",
+    optionalClerkAuth,
+    async (req: AuthenticatedRequest, res, next) => {
+      try {
+        if (!dbConfiguredFn()) {
+          res.json([]);
+          return;
+        }
+        const ideaId = uuidSchema.parse(req.params.id);
+        let isAdmin = false;
+        if (req.clerkAuth && checkAdminConfigured()) {
+          try {
+            const dbUser = await resolveUser(
+              req.clerkAuth.clerkUserId,
+              req.clerkAuth.claims,
+            );
+            isAdmin =
+              dbUser.status !== "suspended" &&
+              (isAllowlistedAdmin(req.clerkAuth.clerkUserId) ||
+                dbUser.role === "admin");
+          } catch {
+            isAdmin = false;
+          }
+        }
+        const comments = await publicService.listIdeaComments(ideaId, {
+          clerkUserId: req.clerkAuth?.clerkUserId,
+          isAdmin,
+        });
+        res.json(comments);
+      } catch (err) {
+        next(err);
       }
-      const ideaId = uuidSchema.parse(req.params.id);
-      const comments = await publicService.listIdeaComments(ideaId);
-      res.json(comments);
-    } catch (err) {
-      next(err);
-    }
-  });
+    },
+  );
 
   app.post(
     "/api/ideas",
@@ -588,6 +608,7 @@ export function createApiApp(deps: AppDependencies = {}) {
       try {
         const commentId = uuidSchema.parse(req.params.id);
         const isAdmin =
+          checkAdminConfigured() &&
           req.dbUser!.status !== "suspended" &&
           (isAllowlistedAdmin(req.clerkAuth!.clerkUserId) ||
             req.dbUser!.role === "admin");

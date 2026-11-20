@@ -274,8 +274,33 @@ export function createPublicService(
       };
     },
 
-    async listIdeaComments(ideaId: string) {
+    async listIdeaComments(
+      ideaId: string,
+      viewer?: { clerkUserId?: string; isAdmin?: boolean },
+    ) {
       await db.ensureReady();
+      const ideaRes = await db.query<{
+        id: string;
+        clerk_user_id: string;
+        status: "published" | "hidden" | "removed";
+      }>(
+        `SELECT id, clerk_user_id, status
+         FROM public.ideas
+         WHERE id = $1
+         LIMIT 1`,
+        [ideaId],
+      );
+      const idea = ideaRes.rows[0];
+      if (!idea || idea.status === "removed") {
+        return [];
+      }
+      const isOwner = Boolean(
+        viewer?.clerkUserId && viewer.clerkUserId === idea.clerk_user_id,
+      );
+      if (idea.status === "hidden" && !isOwner && !viewer?.isAdmin) {
+        return [];
+      }
+
       const res = await db.query<{
         id: string;
         created_at: string;
@@ -318,7 +343,8 @@ export function createPublicService(
 
     async searchLedger(term: string) {
       await db.ensureReady();
-      const q = `%${term.trim()}%`;
+      const escaped = term.trim().replace(/[\\%_]/g, (ch) => `\\${ch}`);
+      const q = `%${escaped}%`;
 
       const [ideasRes, peopleRes] = await Promise.all([
         db.query<{
@@ -360,10 +386,10 @@ export function createPublicService(
            JOIN public.users u ON u.clerk_user_id = i.clerk_user_id
            WHERE i.status = 'published'
              AND (
-               i.title ILIKE $1
-               OR i.short_description ILIKE $1
-               OR i.description ILIKE $1
-               OR i.category ILIKE $1
+               i.title ILIKE $1 ESCAPE '\\'
+               OR i.short_description ILIKE $1 ESCAPE '\\'
+               OR i.description ILIKE $1 ESCAPE '\\'
+               OR i.category ILIKE $1 ESCAPE '\\'
              )
            ORDER BY (i.w_votes + i.l_votes) DESC, i.created_at DESC
            LIMIT 25`,
@@ -377,7 +403,7 @@ export function createPublicService(
           `SELECT username, display_name, avatar_url
            FROM public.users
            WHERE status = 'active'
-             AND (username ILIKE $1 OR display_name ILIKE $1)
+             AND (username ILIKE $1 ESCAPE '\\' OR display_name ILIKE $1 ESCAPE '\\')
            ORDER BY created_at DESC
            LIMIT 15`,
           [q],

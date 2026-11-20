@@ -60,6 +60,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
       try {
         const items = await apiJson<CommentItem[]>(
           `/api/ideas/${ideaId}/comments`,
+          isAuthenticated ? { getToken } : undefined,
         );
         if (active) setComments(items);
       } catch {
@@ -75,7 +76,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
       active = false;
       window.removeEventListener(LEDGER_CHANGED_EVENT, onChange);
     };
-  }, [ideaId]);
+  }, [ideaId, isAuthenticated, getToken]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();

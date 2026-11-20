@@ -7,10 +7,15 @@ import {
   type AdminAuditLogRecord,
   type AdminCommentRecord,
   type AdminDbAdapter,
+  type AdminIdeaDetailRecord,
   type AdminIdeaRecord,
+  type AdminOverviewPayload,
+  type AdminPlatformSettingsPayload,
   type AdminReportRecord,
   type AdminStatsSummary,
+  type AdminUserDetailRecord,
   type AdminUserRecord,
+  type PaginatedResult,
   type Queryable,
   createAdminService,
 } from "./adminService.ts";
@@ -77,6 +82,22 @@ function makeUserRow(
   };
 }
 
+function paginateItems<T>(
+  items: T[],
+  pageInput = 1,
+  limitInput = 20,
+): PaginatedResult<T> {
+  const limit = Math.min(Math.max(Math.trunc(limitInput), 1), 250);
+  const total = items.length;
+  const totalPages = Math.max(Math.ceil(total / limit), 1);
+  const page = Math.min(Math.max(Math.trunc(pageInput), 1), totalPages);
+  const offset = (page - 1) * limit;
+  return {
+    items: items.slice(offset, offset + limit),
+    pagination: { total, page, limit, totalPages },
+  };
+}
+
 function createStatefulTestBackend() {
   const ADMIN_ID = "user_admin_bootstrap";
   const REGULAR_ID = "user_regular_member";
@@ -102,6 +123,7 @@ function createStatefulTestBackend() {
         clerk_user_id: REGULAR_ID,
         username: "builder_one",
         display_name: "Builder One",
+        bio: "Independent fintech product designer.",
         role: "user",
         status: "active",
       }),
@@ -126,6 +148,7 @@ function createStatefulTestBackend() {
       slug: "autonomous-bookkeeping-ledger",
       shortDescription: "Automated reconciliation for solo studios.",
       category: "Fintech",
+      websiteUrl: "https://example.com/ledger",
       status: "published",
       featured: false,
       featuredAt: null,
@@ -151,6 +174,7 @@ function createStatefulTestBackend() {
       ideaSlug: "autonomous-bookkeeping-ledger",
       content: "Strong distribution angle for freelance accountants.",
       status: "published",
+      openReportsCount: 1,
       deletedAt: null,
       deletedBy: null,
       createdAt: new Date().toISOString(),
@@ -172,19 +196,19 @@ function createStatefulTestBackend() {
       status: "open",
       resolvedBy: null,
       resolvedAt: null,
-      targetType: "user",
-      targetId: REGULAR_ID,
+      targetType: "comment",
+      targetId: COMMENT_ID,
       reporter: {
         clerkUserId: ADMIN_ID,
         username: "admin_lead",
         displayName: "Admin Lead",
       },
       target: {
-        id: REGULAR_ID,
-        label: "Builder One (@builder_one)",
-        excerpt: "Account status: active",
-        href: "/profile/builder_one",
-        status: "active",
+        id: COMMENT_ID,
+        label: "Comment",
+        excerpt: "Strong distribution angle for freelance accountants.",
+        href: "/idea/autonomous-bookkeeping-ledger#discussion",
+        status: "published",
         removed: false,
       },
     },
@@ -210,29 +234,133 @@ function createStatefulTestBackend() {
     });
   };
 
+  const getAdminStats = async (): Promise<AdminStatsSummary> => {
+    const wVotes = ideas.reduce((acc, i) => acc + i.wVotes, 0);
+    const lVotes = ideas.reduce((acc, i) => acc + i.lVotes, 0);
+    const openReports = reports.filter((r) => r.status === "open").length;
+    const reviewedReports = reports.filter(
+      (r) => r.status === "reviewed",
+    ).length;
+    return {
+      totalIdeas: ideas.length,
+      publishedIdeas: ideas.filter((i) => i.status === "published").length,
+      hiddenIdeas: ideas.filter((i) => i.status === "hidden").length,
+      removedIdeas: ideas.filter((i) => i.status === "removed").length,
+      featuredIdeas: ideas.filter(
+        (i) => i.featured && i.status === "published",
+      ).length,
+      totalVotes: wVotes + lVotes,
+      wVotes,
+      lVotes,
+      totalComments: comments.filter((c) => c.status === "published").length,
+      removedComments: comments.filter((c) => c.status === "removed").length,
+      openReports,
+      reviewedReports,
+      pendingReports: openReports + reviewedReports,
+      totalUsers: users.size,
+      suspendedUsers: Array.from(users.values()).filter(
+        (u) => u.status === "suspended",
+      ).length,
+      auditEvents24h: auditLogs.length,
+      totalAuditEvents: auditLogs.length,
+    };
+  };
+
+  const listAdminIdeas = async (
+    _admin: { clerkUserId: string },
+    filters: {
+      status?: "all" | "published" | "hidden" | "removed";
+      featured?: "all" | "featured" | "unfeatured";
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {},
+  ): Promise<PaginatedResult<AdminIdeaRecord>> => {
+    const search = filters.search?.trim().toLowerCase() ?? "";
+    const filtered = ideas.filter((i) => {
+      if (filters.status && filters.status !== "all" && i.status !== filters.status) {
+        return false;
+      }
+      if (filters.featured === "featured" && !i.featured) return false;
+      if (filters.featured === "unfeatured" && i.featured) return false;
+      if (
+        search &&
+        !i.title.toLowerCase().includes(search) &&
+        !i.category.toLowerCase().includes(search) &&
+        !i.author.username.toLowerCase().includes(search)
+      ) {
+        return false;
+      }
+      return true;
+    });
+    return paginateItems(filtered, filters.page ?? 1, filters.limit ?? 20);
+  };
+
+  const listAdminAuditLogs = async (
+    _admin: { clerkUserId: string },
+    filters: {
+      action?: string;
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {},
+  ): Promise<PaginatedResult<AdminAuditLogRecord>> => {
+    const search = filters.search?.trim().toLowerCase() ?? "";
+    const filtered = auditLogs.filter((l) => {
+      if (filters.action && filters.action !== "all" && l.action !== filters.action) {
+        return false;
+      }
+      if (
+        search &&
+        !l.action.toLowerCase().includes(search) &&
+        !l.targetId.toLowerCase().includes(search) &&
+        !(l.actorUsername ?? "").toLowerCase().includes(search)
+      ) {
+        return false;
+      }
+      return true;
+    });
+    return paginateItems(filtered, filters.page ?? 1, filters.limit ?? 25);
+  };
+
   const adminService = {
-    async getAdminStats(): Promise<AdminStatsSummary> {
+    getAdminStats,
+    async getAdminOverview(): Promise<AdminOverviewPayload> {
+      const stats = await getAdminStats();
       return {
-        totalIdeas: ideas.length,
-        publishedIdeas: ideas.filter((i) => i.status === "published").length,
-        hiddenIdeas: ideas.filter((i) => i.status === "hidden").length,
-        removedIdeas: ideas.filter((i) => i.status === "removed").length,
-        featuredIdeas: ideas.filter(
-          (i) => i.featured && i.status !== "removed",
-        ).length,
-        totalVotes: 15,
-        totalComments: comments.filter((c) => c.status === "published").length,
-        removedComments: comments.filter((c) => c.status === "removed").length,
-        openReports: reports.filter((r) => r.status === "open").length,
-        totalUsers: users.size,
-        suspendedUsers: Array.from(users.values()).filter(
-          (u) => u.status === "suspended",
-        ).length,
-        auditEvents24h: auditLogs.length,
+        stats,
+        recentActivity: auditLogs.slice(0, 8),
+        recentIdeas: ideas.slice(0, 6),
       };
     },
-    async listAdminIdeas() {
-      return ideas;
+    listAdminIdeas,
+    async getAdminIdeaDetail(
+      _admin: { clerkUserId: string },
+      ideaId: string,
+    ): Promise<AdminIdeaDetailRecord> {
+      const idea = ideas.find((i) => i.id === ideaId);
+      if (!idea) throw new HttpError(404, "Idea not found.");
+      return {
+        ...idea,
+        description:
+          "Full editorial write-up for autonomous bookkeeping reconciliation workflows.",
+        updatedAt: idea.createdAt,
+        openReportsCount: reports.filter(
+          (r) =>
+            r.targetType === "idea" &&
+            r.targetId === ideaId &&
+            (r.status === "open" || r.status === "reviewed"),
+        ).length,
+        recentComments: comments
+          .filter((c) => c.ideaId === ideaId)
+          .map((c) => ({
+            id: c.id,
+            content: c.content,
+            status: c.status,
+            createdAt: c.createdAt,
+            authorUsername: c.author.username,
+          })),
+      };
     },
     async setAdminIdeaStatus(
       admin: { clerkUserId: string },
@@ -244,13 +372,11 @@ function createStatefulTestBackend() {
       if (!idea) throw new HttpError(404, "Idea not found.");
       const prev = idea.status;
       idea.status = status;
-      if (status === "removed") {
+      if (status !== "published") {
         idea.featured = false;
         idea.featuredAt = null;
-        idea.deletedAt = new Date().toISOString();
-      } else {
-        idea.deletedAt = null;
       }
+      idea.deletedAt = status === "removed" ? new Date().toISOString() : null;
       logAction(
         admin.clerkUserId,
         status === "removed"
@@ -285,30 +411,85 @@ function createStatefulTestBackend() {
       );
       return { id: ideaId, featured };
     },
-    async listAdminReports() {
-      return reports;
+    async listAdminReports(
+      _admin: { clerkUserId: string },
+      filters: {
+        status?: "pending" | "open" | "reviewed" | "resolved" | "dismissed" | "all";
+        targetType?: "all" | "idea" | "comment" | "user";
+        page?: number;
+        limit?: number;
+      } = {},
+    ): Promise<PaginatedResult<AdminReportRecord>> {
+      const filtered = reports.filter((r) => {
+        if (filters.status === "pending") {
+          if (r.status !== "open" && r.status !== "reviewed") return false;
+        } else if (
+          filters.status &&
+          filters.status !== "all" &&
+          r.status !== filters.status
+        ) {
+          return false;
+        }
+        if (
+          filters.targetType &&
+          filters.targetType !== "all" &&
+          r.targetType !== filters.targetType
+        ) {
+          return false;
+        }
+        return true;
+      });
+      return paginateItems(filtered, filters.page ?? 1, filters.limit ?? 20);
     },
     async resolveAdminReport(
       admin: { clerkUserId: string },
       reportId: string,
-      status: "resolved" | "dismissed",
+      status: "reviewed" | "resolved" | "dismissed",
     ) {
       const rep = reports.find((r) => r.id === reportId);
       if (!rep) throw new HttpError(404, "Report not found.");
       rep.status = status;
       rep.resolvedBy = admin.clerkUserId;
       rep.resolvedAt = new Date().toISOString();
-      logAction(
-        admin.clerkUserId,
-        status === "resolved" ? "report.resolve" : "report.dismiss",
-        "report",
-        reportId,
-        { nextStatus: status },
-      );
+      const action =
+        status === "reviewed"
+          ? "report.review"
+          : status === "resolved"
+            ? "report.resolve"
+            : "report.dismiss";
+      logAction(admin.clerkUserId, action, "report", reportId, {
+        nextStatus: status,
+      });
       return { id: reportId, status };
     },
-    async listAdminComments() {
-      return comments;
+    async listAdminComments(
+      _admin: { clerkUserId: string },
+      filters: {
+        status?: "all" | "published" | "removed";
+        reportedOnly?: boolean;
+        search?: string;
+        page?: number;
+        limit?: number;
+      } = {},
+    ): Promise<PaginatedResult<AdminCommentRecord>> {
+      const search = filters.search?.trim().toLowerCase() ?? "";
+      const filtered = comments.filter((c) => {
+        if (filters.status && filters.status !== "all" && c.status !== filters.status) {
+          return false;
+        }
+        if (filters.reportedOnly && c.openReportsCount === 0) {
+          return false;
+        }
+        if (
+          search &&
+          !c.content.toLowerCase().includes(search) &&
+          !c.author.username.toLowerCase().includes(search)
+        ) {
+          return false;
+        }
+        return true;
+      });
+      return paginateItems(filtered, filters.page ?? 1, filters.limit ?? 20);
     },
     async setAdminCommentStatus(
       admin: { clerkUserId: string },
@@ -329,22 +510,106 @@ function createStatefulTestBackend() {
       );
       return { id: commentId, status };
     },
-    async listAdminUsers(): Promise<AdminUserRecord[]> {
-      return Array.from(users.values()).map((u) => ({
+    async listAdminUsers(
+      _admin: { clerkUserId: string },
+      filters: {
+        status?: "all" | "active" | "suspended";
+        search?: string;
+        page?: number;
+        limit?: number;
+      } = {},
+    ): Promise<PaginatedResult<AdminUserRecord>> {
+      const search = filters.search?.trim().toLowerCase() ?? "";
+      const mapped: AdminUserRecord[] = Array.from(users.values())
+        .filter((u) => {
+          if (filters.status && filters.status !== "all" && u.status !== filters.status) {
+            return false;
+          }
+          if (
+            search &&
+            !u.username.toLowerCase().includes(search) &&
+            !u.display_name.toLowerCase().includes(search) &&
+            !(u.email ?? "").toLowerCase().includes(search) &&
+            !u.clerk_user_id.toLowerCase().includes(search)
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .map((u) => ({
+          clerkUserId: u.clerk_user_id,
+          email: u.email,
+          username: u.username,
+          displayName: u.display_name,
+          avatarUrl: u.avatar_url,
+          role: u.role,
+          status: u.status,
+          suspendedAt: u.suspended_at,
+          suspendedReason: u.suspended_reason,
+          createdAt: u.created_at,
+          ideasCount: ideas.filter(
+            (i) => i.author.clerkUserId === u.clerk_user_id && i.status !== "removed",
+          ).length,
+          votesCount: u.clerk_user_id === REGULAR_ID ? 15 : 0,
+          commentsCount: comments.filter(
+            (c) => c.author.clerkUserId === u.clerk_user_id && c.status === "published",
+          ).length,
+        }));
+      return paginateItems(mapped, filters.page ?? 1, filters.limit ?? 20);
+    },
+    async getAdminUserDetail(
+      _admin: { clerkUserId: string },
+      targetClerkUserId: string,
+    ): Promise<AdminUserDetailRecord> {
+      const u = users.get(targetClerkUserId);
+      if (!u) throw new HttpError(404, "User account not found.");
+      return {
         clerkUserId: u.clerk_user_id,
         email: u.email,
         username: u.username,
         displayName: u.display_name,
         avatarUrl: u.avatar_url,
+        bio: u.bio,
         role: u.role,
         status: u.status,
         suspendedAt: u.suspended_at,
         suspendedReason: u.suspended_reason,
         createdAt: u.created_at,
-        ideasCount: 0,
-        votesCount: 0,
-        commentsCount: 0,
-      }));
+        updatedAt: u.updated_at,
+        ideasCount: ideas.filter(
+          (i) => i.author.clerkUserId === u.clerk_user_id && i.status !== "removed",
+        ).length,
+        votesCount: u.clerk_user_id === REGULAR_ID ? 15 : 0,
+        commentsCount: comments.filter(
+          (c) => c.author.clerkUserId === u.clerk_user_id && c.status === "published",
+        ).length,
+        reportsAgainstCount: reports.filter(
+          (r) => r.targetType === "user" && r.targetId === u.clerk_user_id,
+        ).length,
+        recentIdeas: ideas
+          .filter((i) => i.author.clerkUserId === u.clerk_user_id)
+          .map((i) => ({
+            id: i.id,
+            title: i.title,
+            slug: i.slug,
+            status: i.status,
+            featured: i.featured,
+            wVotes: i.wVotes,
+            lVotes: i.lVotes,
+            createdAt: i.createdAt,
+          })),
+        recentComments: comments
+          .filter((c) => c.author.clerkUserId === u.clerk_user_id)
+          .map((c) => ({
+            id: c.id,
+            ideaId: c.ideaId,
+            ideaTitle: c.ideaTitle,
+            ideaSlug: c.ideaSlug,
+            content: c.content,
+            status: c.status,
+            createdAt: c.createdAt,
+          })),
+      };
     },
     async setAdminUserStatus(
       admin: { clerkUserId: string },
@@ -377,8 +642,36 @@ function createStatefulTestBackend() {
         suspendedReason: u.suspended_reason,
       };
     },
-    async listAdminAuditLogs() {
-      return auditLogs;
+    listAdminAuditLogs,
+    async getAdminPlatformInfo(): Promise<AdminPlatformSettingsPayload> {
+      return {
+        environment: {
+          nodeEnv: "test",
+          databaseConfigured: true,
+          databaseConnected: true,
+          clerkServerConfigured: true,
+          clerkPublishableConfigured: true,
+          adminAllowlistConfigured: true,
+          adminAllowlistCount: 1,
+        },
+        policies: {
+          auditLogMode: "Append-only (INSERT + SELECT)",
+          deletionMode: "Soft deletion on ideas and comments",
+          rateLimits: {
+            publicWritesPerMinute: 60,
+            adminReadsPerMinute: 180,
+            adminWritesPerMinute: 60,
+          },
+        },
+        tables: [
+          { name: "public.users", rowCount: users.size },
+          { name: "public.ideas", rowCount: ideas.length },
+          { name: "public.votes", rowCount: 15 },
+          { name: "public.comments", rowCount: comments.length },
+          { name: "public.reports", rowCount: reports.length },
+          { name: "public.admin_audit_logs", rowCount: auditLogs.length },
+        ],
+      };
     },
   };
 
@@ -535,7 +828,9 @@ test("enforces 401 unauthenticated and 403 non-admin across all /api/admin/* end
   const adminRequests: Array<{ method: string; path: string; body?: unknown }> =
     [
       { method: "GET", path: "/api/admin/stats" },
+      { method: "GET", path: "/api/admin/overview" },
       { method: "GET", path: "/api/admin/ideas" },
+      { method: "GET", path: `/api/admin/ideas/${backend.IDEA_ID}` },
       {
         method: "PATCH",
         path: `/api/admin/ideas/${backend.IDEA_ID}/status`,
@@ -550,7 +845,7 @@ test("enforces 401 unauthenticated and 403 non-admin across all /api/admin/* end
       {
         method: "PATCH",
         path: `/api/admin/reports/${backend.REPORT_ID}`,
-        body: { status: "resolved" },
+        body: { status: "reviewed" },
       },
       { method: "GET", path: "/api/admin/comments" },
       {
@@ -559,12 +854,14 @@ test("enforces 401 unauthenticated and 403 non-admin across all /api/admin/* end
         body: { status: "removed" },
       },
       { method: "GET", path: "/api/admin/users" },
+      { method: "GET", path: `/api/admin/users/${backend.REGULAR_ID}` },
       {
         method: "PATCH",
         path: `/api/admin/users/${backend.REGULAR_ID}/status`,
         body: { status: "suspended" },
       },
       { method: "GET", path: "/api/admin/audit-logs" },
+      { method: "GET", path: "/api/admin/settings" },
     ];
 
   await withTestServer(app, async (baseUrl) => {
@@ -643,7 +940,7 @@ test("keeps admin panel locked (403) until ADMIN_CLERK_USER_ID is configured", a
   });
 
   await withTestServer(app, async (baseUrl) => {
-    const adminRes = await fetch(`${baseUrl}/api/admin/stats`, {
+    const adminRes = await fetch(`${baseUrl}/api/admin/overview`, {
       headers: { Authorization: `Bearer ${adminRoleToken}` },
     });
     assert.equal(adminRes.status, 403);
@@ -748,7 +1045,7 @@ test("blocks suspended users server-side from submitting, voting, commenting, re
   });
 });
 
-test("executes all admin moderation workflows, prevents self-suspension, and records audit logs", async () => {
+test("executes all admin dashboard endpoints, pagination, filters, details, moderation, and audit logging", async () => {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", {
     modulusLength: 2048,
   });
@@ -781,16 +1078,45 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
       "Content-Type": "application/json",
     };
 
-    // 1. Stats
-    const statsRes = await fetch(`${baseUrl}/api/admin/stats`, {
+    // 1. Overview (including W/L vote separation)
+    const overviewRes = await fetch(`${baseUrl}/api/admin/overview`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
-    assert.equal(statsRes.status, 200);
-    const stats = (await statsRes.json()) as AdminStatsSummary;
-    assert.equal(stats.totalIdeas, 1);
-    assert.equal(stats.openReports, 1);
+    assert.equal(overviewRes.status, 200);
+    const overview = (await overviewRes.json()) as AdminOverviewPayload;
+    assert.equal(overview.stats.totalUsers, 3);
+    assert.equal(overview.stats.totalIdeas, 1);
+    assert.equal(overview.stats.wVotes, 12);
+    assert.equal(overview.stats.lVotes, 3);
+    assert.equal(overview.stats.totalVotes, 15);
+    assert.equal(overview.stats.pendingReports, 1);
+    assert.equal(overview.recentIdeas.length, 1);
 
-    // 2. Feature -> Hide -> Soft-remove -> Restore idea
+    // 2. Paginated Ideas + Featured filter + Idea Detail
+    const ideasRes = await fetch(
+      `${baseUrl}/api/admin/ideas?featured=unfeatured&page=1&limit=10`,
+      { headers: { Authorization: `Bearer ${adminToken}` } },
+    );
+    assert.equal(ideasRes.status, 200);
+    const ideasPayload = (await ideasRes.json()) as {
+      ideas: AdminIdeaRecord[];
+      pagination: { total: number; page: number; limit: number; totalPages: number };
+    };
+    assert.equal(ideasPayload.ideas.length, 1);
+    assert.equal(ideasPayload.pagination.total, 1);
+
+    const detailIdeaRes = await fetch(
+      `${baseUrl}/api/admin/ideas/${backend.IDEA_ID}`,
+      { headers: { Authorization: `Bearer ${adminToken}` } },
+    );
+    assert.equal(detailIdeaRes.status, 200);
+    const detailIdeaPayload = (await detailIdeaRes.json()) as {
+      idea: AdminIdeaDetailRecord;
+    };
+    assert.ok(detailIdeaPayload.idea.description.length > 10);
+    assert.equal(detailIdeaPayload.idea.recentComments.length, 1);
+
+    // 3. Feature -> Hide -> Remove -> Restore idea
     const featRes = await fetch(
       `${baseUrl}/api/admin/ideas/${backend.IDEA_ID}/featured`,
       {
@@ -815,7 +1141,7 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
     assert.equal(backend.ideas[0]!.featured, false);
     assert.ok(backend.ideas[0]!.deletedAt);
 
-    // 3. Reject featuring removed/hidden idea
+    // 4. Reject featuring removed/hidden idea
     const badFeatRes = await fetch(
       `${baseUrl}/api/admin/ideas/${backend.IDEA_ID}/featured`,
       {
@@ -826,7 +1152,19 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
     );
     assert.equal(badFeatRes.status, 400);
 
-    // 4. Soft-remove comment -> Restore comment
+    // 5. Reported comments filter + Soft-remove comment
+    const reportedCmtRes = await fetch(
+      `${baseUrl}/api/admin/comments?reportedOnly=true&page=1&limit=10`,
+      { headers: { Authorization: `Bearer ${adminToken}` } },
+    );
+    assert.equal(reportedCmtRes.status, 200);
+    const reportedCmtPayload = (await reportedCmtRes.json()) as {
+      comments: AdminCommentRecord[];
+      pagination: { total: number };
+    };
+    assert.equal(reportedCmtPayload.comments.length, 1);
+    assert.equal(reportedCmtPayload.comments[0]!.openReportsCount, 1);
+
     const removeCmtRes = await fetch(
       `${baseUrl}/api/admin/comments/${backend.COMMENT_ID}/status`,
       {
@@ -838,7 +1176,18 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
     assert.equal(removeCmtRes.status, 200);
     assert.equal(backend.comments[0]!.status, "removed");
 
-    // 5. Self-suspension rejected
+    // 6. User detail + Self-suspension rejection + Suspend regular user
+    const userDetailRes = await fetch(
+      `${baseUrl}/api/admin/users/${backend.REGULAR_ID}`,
+      { headers: { Authorization: `Bearer ${adminToken}` } },
+    );
+    assert.equal(userDetailRes.status, 200);
+    const userDetailPayload = (await userDetailRes.json()) as {
+      user: AdminUserDetailRecord;
+    };
+    assert.equal(userDetailPayload.user.username, "builder_one");
+    assert.equal("passwordHash" in userDetailPayload.user, false);
+
     const selfSuspRes = await fetch(
       `${baseUrl}/api/admin/users/${backend.ADMIN_ID}/status`,
       {
@@ -849,7 +1198,6 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
     );
     assert.equal(selfSuspRes.status, 400);
 
-    // 6. Suspend regular user -> Restore
     const suspUserRes = await fetch(
       `${baseUrl}/api/admin/users/${backend.REGULAR_ID}/status`,
       {
@@ -861,7 +1209,18 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
     assert.equal(suspUserRes.status, 200);
     assert.equal(backend.users.get(backend.REGULAR_ID)?.status, "suspended");
 
-    // 7. Resolve report
+    // 7. Mark report as reviewed, then resolve report
+    const reviewRepRes = await fetch(
+      `${baseUrl}/api/admin/reports/${backend.REPORT_ID}`,
+      {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ status: "reviewed" }),
+      },
+    );
+    assert.equal(reviewRepRes.status, 200);
+    assert.equal(backend.reports[0]!.status, "reviewed");
+
     const repRes = await fetch(`${baseUrl}/api/admin/reports/${backend.REPORT_ID}`, {
       method: "PATCH",
       headers: authHeaders,
@@ -870,29 +1229,43 @@ test("executes all admin moderation workflows, prevents self-suspension, and rec
     assert.equal(repRes.status, 200);
     assert.equal(backend.reports[0]!.status, "resolved");
 
-    // 8. Verify audit logs recorded every action with actor ID and target
-    const logsRes = await fetch(`${baseUrl}/api/admin/audit-logs`, {
+    // 8. Platform settings diagnostics (no secrets exposed)
+    const settingsRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(settingsRes.status, 200);
+    const settingsRaw = await settingsRes.text();
+    assert.equal(settingsRaw.includes(backend.ADMIN_ID), false);
+    assert.equal(settingsRaw.includes("postgres://"), false);
+    const settingsPayload = JSON.parse(settingsRaw) as AdminPlatformSettingsPayload;
+    assert.equal(settingsPayload.tables.length, 6);
+
+    // 9. Verify audit logs recorded every action with actor ID and target
+    const logsRes = await fetch(`${baseUrl}/api/admin/audit-logs?page=1&limit=20`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
     assert.equal(logsRes.status, 200);
     const logsPayload = (await logsRes.json()) as {
       logs: AdminAuditLogRecord[];
+      pagination: { total: number };
     };
     const actions = logsPayload.logs.map((l) => l.action);
     assert.deepEqual(actions, [
       "report.resolve",
+      "report.review",
       "user.suspend",
       "comment.remove",
       "idea.remove",
       "idea.feature",
     ]);
+    assert.equal(logsPayload.pagination.total, 6);
     assert.ok(
       logsPayload.logs.every((l) => l.actorClerkUserId === backend.ADMIN_ID),
     );
   });
 });
 
-test("createAdminService executes SQL transactions and audit inserts cleanly", async () => {
+test("createAdminService executes SQL transactions, report review, and settings diagnostics without leaking secrets", async () => {
   const queries: Array<{ text: string; values: unknown[] }> = [];
   const txQueries: Array<{ text: string; values: unknown[] }> = [];
 
@@ -932,6 +1305,37 @@ test("createAdminService executes SQL transactions and audit inserts cleanly", a
           fields: [],
         };
       }
+      if (text.includes("SELECT id, status, target_type, target_id, reason")) {
+        return {
+          rows: [
+            {
+              id: "33333333-3333-4333-8333-333333333333",
+              status: "open",
+              target_type: "idea",
+              target_id: "11111111-1111-4111-8111-111111111111",
+              reason: "spam",
+            } as unknown as T,
+          ],
+          command: "SELECT",
+          rowCount: 1,
+          oid: 0,
+          fields: [],
+        };
+      }
+      if (text.includes("UPDATE public.reports")) {
+        return {
+          rows: [
+            {
+              id: "33333333-3333-4333-8333-333333333333",
+              status: "reviewed",
+            } as unknown as T,
+          ],
+          command: "UPDATE",
+          rowCount: 1,
+          oid: 0,
+          fields: [],
+        };
+      }
       return {
         rows: [],
         command: "INSERT",
@@ -949,6 +1353,24 @@ test("createAdminService executes SQL transactions and audit inserts cleanly", a
       values: unknown[] = [],
     ) {
       queries.push({ text, values });
+      if (text.includes("users_cnt")) {
+        return {
+          rows: [
+            {
+              users_cnt: "5",
+              ideas_cnt: "12",
+              votes_cnt: "40",
+              comments_cnt: "9",
+              reports_cnt: "2",
+              logs_cnt: "7",
+            } as unknown as T,
+          ],
+          command: "SELECT",
+          rowCount: 1,
+          oid: 0,
+          fields: [],
+        };
+      }
       return {
         rows: [] as T[],
         command: "SELECT",
@@ -962,9 +1384,15 @@ test("createAdminService executes SQL transactions and audit inserts cleanly", a
     },
   };
 
+  const adminCtx = {
+    clerkUserId: "user_admin_1",
+    username: "admin",
+    role: "admin" as const,
+  };
   const svc = createAdminService(dbAdapter);
+
   const res = await svc.setAdminIdeaStatus(
-    { clerkUserId: "user_admin_1", username: "admin", role: "admin" },
+    adminCtx,
     "11111111-1111-4111-8111-111111111111",
     "hidden",
     "Under review",
@@ -975,4 +1403,19 @@ test("createAdminService executes SQL transactions and audit inserts cleanly", a
   assert.ok(txQueries[2]!.text.includes("INSERT INTO public.admin_audit_logs"));
   assert.equal(txQueries[2]!.values[0], "user_admin_1");
   assert.equal(txQueries[2]!.values[1], "idea.hide");
+
+  const repRes = await svc.resolveAdminReport(
+    adminCtx,
+    "33333333-3333-4333-8333-333333333333",
+    "reviewed",
+    "Investigating author history",
+  );
+  assert.equal(repRes.status, "reviewed");
+  assert.ok(txQueries[5]!.text.includes("INSERT INTO public.admin_audit_logs"));
+  assert.equal(txQueries[5]!.values[1], "report.review");
+
+  const settings = await svc.getAdminPlatformInfo(adminCtx);
+  assert.equal(settings.tables.length, 6);
+  assert.equal(settings.tables[0]!.rowCount, 5);
+  assert.equal(settings.tables[1]!.rowCount, 12);
 });

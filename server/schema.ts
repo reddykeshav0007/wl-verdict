@@ -118,17 +118,35 @@ export async function ensureSchema(): Promise<void> {
           target_id TEXT NOT NULL,
           reason TEXT NOT NULL CHECK (reason IN ('spam', 'harassment', 'misleading', 'off-topic', 'other')),
           details TEXT,
-          status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+          status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'reviewed', 'resolved', 'dismissed')),
           resolved_by TEXT,
           resolved_at TIMESTAMPTZ,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
 
+        DO $$
+        DECLARE
+          c_name text;
+        BEGIN
+          SELECT conname INTO c_name
+          FROM pg_constraint
+          WHERE conrelid = 'public.reports'::regclass
+            AND contype = 'c'
+            AND pg_get_constraintdef(oid) LIKE '%status%'
+            AND pg_get_constraintdef(oid) NOT LIKE '%reviewed%';
+          IF c_name IS NOT NULL THEN
+            EXECUTE format('ALTER TABLE public.reports DROP CONSTRAINT %I', c_name);
+            ALTER TABLE public.reports
+              ADD CONSTRAINT reports_status_check
+              CHECK (status IN ('open', 'reviewed', 'resolved', 'dismissed'));
+          END IF;
+        END $$;
+
         CREATE INDEX IF NOT EXISTS reports_status_created_idx
           ON public.reports (status, created_at DESC);
         CREATE UNIQUE INDEX IF NOT EXISTS reports_open_unique_idx
           ON public.reports (reporter_clerk_user_id, target_type, target_id)
-          WHERE status = 'open';
+          WHERE status IN ('open', 'reviewed');
 
         CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
           id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

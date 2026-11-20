@@ -158,7 +158,7 @@ const adminCommentStatusSchema = z.object({
 });
 
 const adminReportResolutionSchema = z.object({
-  status: z.enum(["resolved", "dismissed"]),
+  status: z.enum(["reviewed", "resolved", "dismissed"]),
   note: z.string().trim().max(300).optional(),
 });
 
@@ -729,6 +729,19 @@ export function createApiApp(deps: AppDependencies = {}) {
   );
 
   adminRouter.get(
+    "/overview",
+    adminReadLimiter,
+    async (req: AuthorizedRequest, res, next) => {
+      try {
+        const overview = await adminService.getAdminOverview(req.adminContext!);
+        res.json(overview);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  adminRouter.get(
     "/ideas",
     adminReadLimiter,
     async (req: AuthorizedRequest, res, next) => {
@@ -738,15 +751,34 @@ export function createApiApp(deps: AppDependencies = {}) {
             status: z
               .enum(["all", "published", "hidden", "removed"])
               .optional(),
+            featured: z.enum(["all", "featured", "unfeatured"]).optional(),
             search: z.string().trim().max(120).optional(),
+            page: z.coerce.number().int().min(1).max(1000).optional(),
             limit: z.coerce.number().int().min(1).max(200).optional(),
           })
           .parse(req.query);
-        const ideas = await adminService.listAdminIdeas(
+        const result = await adminService.listAdminIdeas(
           req.adminContext!,
           query,
         );
-        res.json({ ideas });
+        res.json({ ideas: result.items, pagination: result.pagination });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  adminRouter.get(
+    "/ideas/:id",
+    adminReadLimiter,
+    async (req: AuthorizedRequest, res, next) => {
+      try {
+        const ideaId = uuidSchema.parse(req.params.id);
+        const idea = await adminService.getAdminIdeaDetail(
+          req.adminContext!,
+          ideaId,
+        );
+        res.json({ idea });
       } catch (err) {
         next(err);
       }
@@ -799,16 +831,19 @@ export function createApiApp(deps: AppDependencies = {}) {
       try {
         const query = z
           .object({
-            status: z.enum(["open", "resolved", "dismissed", "all"]).optional(),
+            status: z
+              .enum(["pending", "open", "reviewed", "resolved", "dismissed", "all"])
+              .optional(),
             targetType: z.enum(["all", "idea", "comment", "user"]).optional(),
+            page: z.coerce.number().int().min(1).max(1000).optional(),
             limit: z.coerce.number().int().min(1).max(200).optional(),
           })
           .parse(req.query);
-        const reports = await adminService.listAdminReports(
+        const result = await adminService.listAdminReports(
           req.adminContext!,
           query,
         );
-        res.json({ reports });
+        res.json({ reports: result.items, pagination: result.pagination });
       } catch (err) {
         next(err);
       }
@@ -840,18 +875,26 @@ export function createApiApp(deps: AppDependencies = {}) {
     adminReadLimiter,
     async (req: AuthorizedRequest, res, next) => {
       try {
-        const query = z
+        const rawQuery = z
           .object({
             status: z.enum(["all", "published", "removed"]).optional(),
+            reportedOnly: z.enum(["true", "false"]).optional(),
             search: z.string().trim().max(120).optional(),
+            page: z.coerce.number().int().min(1).max(1000).optional(),
             limit: z.coerce.number().int().min(1).max(200).optional(),
           })
           .parse(req.query);
-        const comments = await adminService.listAdminComments(
+        const result = await adminService.listAdminComments(
           req.adminContext!,
-          query,
+          {
+            status: rawQuery.status,
+            reportedOnly: rawQuery.reportedOnly === "true",
+            search: rawQuery.search,
+            page: rawQuery.page,
+            limit: rawQuery.limit,
+          },
         );
-        res.json({ comments });
+        res.json({ comments: result.items, pagination: result.pagination });
       } catch (err) {
         next(err);
       }
@@ -887,14 +930,37 @@ export function createApiApp(deps: AppDependencies = {}) {
           .object({
             status: z.enum(["all", "active", "suspended"]).optional(),
             search: z.string().trim().max(120).optional(),
+            page: z.coerce.number().int().min(1).max(1000).optional(),
             limit: z.coerce.number().int().min(1).max(200).optional(),
           })
           .parse(req.query);
-        const users = await adminService.listAdminUsers(
+        const result = await adminService.listAdminUsers(
           req.adminContext!,
           query,
         );
-        res.json({ users });
+        res.json({ users: result.items, pagination: result.pagination });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  adminRouter.get(
+    "/users/:clerkUserId",
+    adminReadLimiter,
+    async (req: AuthorizedRequest, res, next) => {
+      try {
+        const targetClerkUserId = z
+          .string()
+          .trim()
+          .min(1)
+          .max(128)
+          .parse(req.params.clerkUserId);
+        const user = await adminService.getAdminUserDetail(
+          req.adminContext!,
+          targetClerkUserId,
+        );
+        res.json({ user });
       } catch (err) {
         next(err);
       }
@@ -934,14 +1000,31 @@ export function createApiApp(deps: AppDependencies = {}) {
         const query = z
           .object({
             action: z.string().trim().max(64).optional(),
+            search: z.string().trim().max(120).optional(),
+            page: z.coerce.number().int().min(1).max(1000).optional(),
             limit: z.coerce.number().int().min(1).max(250).optional(),
           })
           .parse(req.query);
-        const logs = await adminService.listAdminAuditLogs(
+        const result = await adminService.listAdminAuditLogs(
           req.adminContext!,
           query,
         );
-        res.json({ logs });
+        res.json({ logs: result.items, pagination: result.pagination });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  adminRouter.get(
+    "/settings",
+    adminReadLimiter,
+    async (req: AuthorizedRequest, res, next) => {
+      try {
+        const settings = await adminService.getAdminPlatformInfo(
+          req.adminContext!,
+        );
+        res.json(settings);
       } catch (err) {
         next(err);
       }

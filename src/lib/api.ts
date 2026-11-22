@@ -47,13 +47,28 @@ export async function apiJson<T>(
     ? await fetchWithClerkAuth(input, options.getToken, init)
     : await fetch(input, init);
 
-  const payload = await res.json().catch(() => ({}));
+  let payload: unknown = null;
+  let invalidJson = false;
+  try {
+    payload = await res.json();
+  } catch {
+    invalidJson = true;
+  }
+
   if (!res.ok) {
     const message =
-      payload && typeof payload.error === "string"
-        ? payload.error
+      payload &&
+      typeof payload === "object" &&
+      "error" in payload &&
+      typeof (payload as { error?: unknown }).error === "string"
+        ? (payload as { error: string }).error
         : `Request failed (${res.status}).`;
     throw new Error(message);
   }
+
+  if (invalidJson) {
+    throw new Error("Received an unexpected non-JSON response from the server.");
+  }
+
   return payload as T;
 }

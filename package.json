@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "preview": "vite preview",
-    "test": "node --import tsx --test server/auth.test.ts server/admin.test.ts",
+    "test": "node --import tsx --test server/auth.test.ts server/admin.test.ts server/ideas.test.ts",
     "test:auth": "node --import tsx --test server/auth.test.ts",
     "test:admin": "node --import tsx --test server/admin.test.ts"
   },

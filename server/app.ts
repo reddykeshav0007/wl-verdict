@@ -1058,6 +1058,10 @@ export function createApiApp(deps: AppDependencies = {}) {
 
   app.use("/api/admin", adminRouter);
 
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found." });
+  });
+
   // Safe JSON error handler — never leaks DATABASE_URL or secret credentials
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (res.headersSent) {

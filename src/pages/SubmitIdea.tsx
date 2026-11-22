@@ -35,6 +35,10 @@ const schema = z.object({
     .string()
     .trim()
     .max(300, "Keep the URL under 300 characters.")
+    .refine(
+      (val) => val === "" || /^https?:\/\/.+/i.test(val),
+      "Website URL must start with http:// or https://.",
+    )
     .optional(),
 });
 
@@ -127,9 +131,14 @@ export default function SubmitIdea() {
           body: formValues,
         },
       );
+      if (!created?.id || !created?.slug) {
+        throw new Error(
+          "Your idea could not be verified after submission. Please try again.",
+        );
+      }
       notifyLedgerChanged();
       toast.success("Your idea is live.");
-      navigate(`/idea/${created.slug}`);
+      navigate(`/idea/${encodeURIComponent(created.slug)}`);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not submit your idea.",

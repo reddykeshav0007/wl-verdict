@@ -62,12 +62,12 @@ export function IdeaDetailDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] overflow-y-auto rounded-[2px] border-border bg-card shadow-none sm:max-w-2xl">
+      <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
             Idea inspection
           </p>
-          <DialogTitle className="font-display text-[24px] font-extrabold tracking-[-0.03em]">
+          <DialogTitle className="text-[22px] font-bold tracking-[-0.025em] text-white">
             {idea?.title ?? "Idea details"}
           </DialogTitle>
           <DialogDescription>
@@ -76,17 +76,17 @@ export function IdeaDetailDialog({
         </DialogHeader>
 
         {loading ? (
-          <div className="flex items-center gap-2 py-8 text-[13px] text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            Loading idea details from Neon…
+          <div className="flex items-center gap-2 py-8 text-[13.5px] text-[#a1a1a1]">
+            <Loader2 className="size-4 animate-spin text-white" />
+            Loading idea details…
           </div>
         ) : error ? (
-          <p className="border border-lose/35 bg-lose-soft/50 px-3 py-2.5 text-[12.5px] text-lose">
+          <p className="rounded-[6px] border border-[#e36d6d]/35 bg-[#261515]/70 px-3.5 py-2.5 text-[13px] text-[#e36d6d]">
             {error}
           </p>
         ) : idea ? (
-          <div className="space-y-5 text-[13px]">
-            <div className="flex flex-wrap items-center gap-2 border-y border-border py-3">
+          <div className="space-y-5 text-[13.5px]">
+            <div className="flex flex-wrap items-center gap-2 border-y border-[#181818] py-3">
               <StatusMark
                 tone={
                   idea.status === "published"
@@ -105,61 +105,55 @@ export function IdeaDetailDialog({
                   {idea.openReportsCount > 1 ? "s" : ""}
                 </StatusMark>
               )}
-              <span className="text-[11.5px] text-muted-foreground">
-                {idea.category} · Submitted {formatDate(toMs(idea.createdAt))} · by @
-                {idea.author.username}
+              <span className="text-[12px] text-[#737373]">
+                {idea.category} · Submitted {formatDate(toMs(idea.createdAt))} ·
+                by @{idea.author.username}
               </span>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                 Short pitch
               </p>
-              <p className="mt-1 font-medium leading-relaxed text-foreground">
+              <p className="mt-1.5 font-medium leading-relaxed text-white">
                 {idea.shortDescription}
               </p>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                 Full case
               </p>
-              <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/85">
+              <p className="mt-1.5 whitespace-pre-line leading-relaxed text-[#e5e5e5]">
                 {idea.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-3 border border-border bg-background">
-              <div className="p-3">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  W Votes
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums text-win">
+            <div className="grid grid-cols-3 divide-x divide-[#181818] overflow-hidden rounded-[6px] border border-[#222222] bg-black">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">W Votes</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#4caf78]">
                   {formatCount(idea.wVotes)}
                 </p>
               </div>
-              <div className="border-l border-border p-3">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  L Votes
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums text-lose">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">L Votes</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#e36d6d]">
                   {formatCount(idea.lVotes)}
                 </p>
               </div>
-              <div className="border-l border-border p-3">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Comments
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">Comments</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-white">
                   {formatCount(idea.commentCount)}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-[12px]">
+            <div className="flex flex-wrap items-center gap-4 text-[13px]">
               <Link
                 to={`/idea/${idea.slug}`}
-                className="inline-flex items-center gap-1 font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                className="inline-flex items-center gap-1 font-medium text-white underline decoration-[#383838] underline-offset-4 hover:decoration-white"
               >
                 Open public page
                 <ArrowUpRight className="size-3.5" />
@@ -169,7 +163,7 @@ export function IdeaDetailDialog({
                   href={idea.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                  className="inline-flex items-center gap-1 text-[#a1a1a1] underline decoration-[#383838] underline-offset-4 hover:text-white"
                 >
                   {idea.websiteUrl}
                   <ExternalLink className="size-3" />
@@ -177,27 +171,29 @@ export function IdeaDetailDialog({
               )}
             </div>
 
-            <div className="border-t border-border pt-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="border-t border-[#181818] pt-4">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                 Recent comments ({idea.recentComments.length})
               </p>
               {idea.recentComments.length === 0 ? (
-                <p className="mt-2 text-[12px] text-muted-foreground">
+                <p className="mt-2 text-[12.5px] text-[#737373]">
                   No comments on this idea yet.
                 </p>
               ) : (
-                <ul className="mt-2 divide-y divide-border border border-border bg-background">
+                <ul className="mt-2 divide-y divide-[#181818] overflow-hidden rounded-[6px] border border-[#222222] bg-black">
                   {idea.recentComments.map((c) => (
-                    <li key={c.id} className="px-3 py-2.5 text-[12px]">
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                    <li key={c.id} className="px-3.5 py-2.5 text-[12.5px]">
+                      <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#737373]">
                         <span>
                           @{c.authorUsername} · {relativeTime(toMs(c.createdAt))}
                         </span>
-                        <StatusMark tone={c.status === "published" ? "win" : "lose"}>
+                        <StatusMark
+                          tone={c.status === "published" ? "win" : "lose"}
+                        >
                           {c.status}
                         </StatusMark>
                       </div>
-                      <p className="mt-1 text-foreground/90">{c.content}</p>
+                      <p className="mt-1 text-[#e5e5e5]">{c.content}</p>
                     </li>
                   ))}
                 </ul>
@@ -207,12 +203,12 @@ export function IdeaDetailDialog({
         ) : null}
 
         {idea && (
-          <DialogFooter className="flex-wrap gap-2 border-t border-border pt-4">
+          <DialogFooter className="flex-wrap gap-2 border-t border-[#181818] pt-4">
             {idea.status === "published" && (
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 gap-1.5 shadow-none"
+                className="h-9 gap-1.5"
                 disabled={busyKey === `feat:${idea.id}`}
                 onClick={() => onToggleFeature(idea)}
               >
@@ -223,7 +219,7 @@ export function IdeaDetailDialog({
             <Button
               variant="outline"
               size="sm"
-              className="h-9 gap-1.5 shadow-none"
+              className="h-9 gap-1.5"
               disabled={busyKey === `idea-st:${idea.id}`}
               onClick={() => onToggleHide(idea)}
             >
@@ -243,7 +239,7 @@ export function IdeaDetailDialog({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 gap-1.5 text-lose shadow-none hover:text-lose"
+                className="h-9 gap-1.5 border-[#e36d6d]/35 text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]"
                 disabled={busyKey === `idea-st:${idea.id}`}
                 onClick={() => onRequestRemove(idea)}
               >
@@ -279,31 +275,34 @@ export function UserDetailDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] overflow-y-auto rounded-[2px] border-border bg-card shadow-none sm:max-w-2xl">
+      <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            Account profile & activity
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
+            Account profile &amp; activity
           </p>
-          <DialogTitle className="font-display text-[24px] font-extrabold tracking-[-0.03em]">
-            {detail ? `${detail.displayName} (@${detail.username})` : "User details"}
+          <DialogTitle className="text-[22px] font-bold tracking-[-0.025em] text-white">
+            {detail
+              ? `${detail.displayName} (@${detail.username})`
+              : "User details"}
           </DialogTitle>
           <DialogDescription>
-            Public profile metadata, moderation status, and ledger contributions.
+            Public profile metadata, moderation status, and ledger
+            contributions.
           </DialogDescription>
         </DialogHeader>
 
         {loading ? (
-          <div className="flex items-center gap-2 py-8 text-[13px] text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            Loading user profile from Neon…
+          <div className="flex items-center gap-2 py-8 text-[13.5px] text-[#a1a1a1]">
+            <Loader2 className="size-4 animate-spin text-white" />
+            Loading user profile…
           </div>
         ) : error ? (
-          <p className="border border-lose/35 bg-lose-soft/50 px-3 py-2.5 text-[12.5px] text-lose">
+          <p className="rounded-[6px] border border-[#e36d6d]/35 bg-[#261515]/70 px-3.5 py-2.5 text-[13px] text-[#e36d6d]">
             {error}
           </p>
         ) : detail ? (
-          <div className="space-y-5 text-[13px]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
+          <div className="space-y-5 text-[13.5px]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#181818] py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusMark tone={detail.role === "admin" ? "ochre" : "neutral"}>
                   {detail.role}
@@ -311,33 +310,33 @@ export function UserDetailDialog({
                 <StatusMark tone={detail.status === "active" ? "win" : "lose"}>
                   {detail.status}
                 </StatusMark>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-[11.5px] text-[#737373]">
                   {detail.clerkUserId}
                 </span>
               </div>
               <Link
                 to={`/profile/${detail.username}`}
-                className="inline-flex items-center gap-1 text-[12px] font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-white underline decoration-[#383838] underline-offset-4 hover:decoration-white"
               >
                 Public profile
                 <ArrowUpRight className="size-3.5" />
               </Link>
             </div>
 
-            <div className="grid gap-3 text-[12px] sm:grid-cols-2">
+            <div className="grid gap-3 text-[13px] sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                   Email
                 </p>
-                <p className="mt-1 text-foreground">
+                <p className="mt-1 text-white">
                   {detail.email || "Not recorded"}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                   Joined
                 </p>
-                <p className="mt-1 tabular-nums text-foreground">
+                <p className="mt-1 tabular-nums text-white">
                   {formatDate(toMs(detail.createdAt))}
                 </p>
               </div>
@@ -345,72 +344,66 @@ export function UserDetailDialog({
 
             {detail.bio && (
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Byline
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
+                  Bio
                 </p>
-                <p className="mt-1 text-foreground/85">{detail.bio}</p>
+                <p className="mt-1 text-[#e5e5e5]">{detail.bio}</p>
               </div>
             )}
 
             {detail.status === "suspended" && (
-              <div className="border border-lose/35 bg-lose-soft/50 px-3 py-2.5 text-[12px]">
-                <p className="font-semibold text-lose">Account suspended</p>
-                <p className="mt-0.5 text-foreground/85">
+              <div className="rounded-[6px] border border-[#e36d6d]/35 bg-[#261515]/70 px-3.5 py-2.5 text-[12.5px]">
+                <p className="font-semibold text-[#e36d6d]">Account suspended</p>
+                <p className="mt-0.5 text-[#e5e5e5]">
                   {detail.suspendedReason || "No reason recorded."}
                 </p>
               </div>
             )}
 
-            <div className="grid grid-cols-2 border border-border bg-background sm:grid-cols-4">
-              <div className="p-3">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Ideas
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums">
+            <div className="grid grid-cols-2 divide-y divide-[#181818] overflow-hidden rounded-[6px] border border-[#222222] bg-black sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">Ideas</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-white">
                   {formatCount(detail.ideasCount)}
                 </p>
               </div>
-              <div className="border-l border-border p-3">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Votes cast
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">Votes cast</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-white">
                   {formatCount(detail.votesCount)}
                 </p>
               </div>
-              <div className="border-t border-border p-3 sm:border-l sm:border-t-0">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Comments
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">Comments</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-white">
                   {formatCount(detail.commentsCount)}
                 </p>
               </div>
-              <div className="border-l border-t border-border p-3 sm:border-t-0">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Reports
-                </p>
-                <p className="mt-1 font-display text-[20px] font-bold tabular-nums text-lose">
+              <div className="p-3.5">
+                <p className="text-[11px] text-[#737373]">Reports</p>
+                <p className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#e36d6d]">
                   {formatCount(detail.reportsAgainstCount)}
                 </p>
               </div>
             </div>
 
-            <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+            <div className="grid gap-4 border-t border-[#181818] pt-4 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                   Recent ideas ({detail.recentIdeas.length})
                 </p>
                 {detail.recentIdeas.length === 0 ? (
-                  <p className="mt-2 text-[12px] text-muted-foreground">
+                  <p className="mt-2 text-[12.5px] text-[#737373]">
                     No ideas submitted.
                   </p>
                 ) : (
-                  <ul className="mt-2 divide-y divide-border border border-border bg-background">
+                  <ul className="mt-2 divide-y divide-[#181818] overflow-hidden rounded-[6px] border border-[#222222] bg-black">
                     {detail.recentIdeas.map((item) => (
-                      <li key={item.id} className="px-3 py-2 text-[12px]">
+                      <li key={item.id} className="px-3 py-2.5 text-[12.5px]">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium">{item.title}</span>
+                          <span className="truncate font-medium text-white">
+                            {item.title}
+                          </span>
                           <StatusMark
                             tone={
                               item.status === "published"
@@ -423,8 +416,10 @@ export function UserDetailDialog({
                             {item.status}
                           </StatusMark>
                         </div>
-                        <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
-                          W {item.wVotes} · L {item.lVotes}
+                        <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#737373]">
+                          <span className="text-[#4caf78]">W {item.wVotes}</span>{" "}
+                          ·{" "}
+                          <span className="text-[#e36d6d]">L {item.lVotes}</span>
                         </p>
                       </li>
                     ))}
@@ -433,24 +428,26 @@ export function UserDetailDialog({
               </div>
 
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                   Recent comments ({detail.recentComments.length})
                 </p>
                 {detail.recentComments.length === 0 ? (
-                  <p className="mt-2 text-[12px] text-muted-foreground">
+                  <p className="mt-2 text-[12.5px] text-[#737373]">
                     No comments posted.
                   </p>
                 ) : (
-                  <ul className="mt-2 divide-y divide-border border border-border bg-background">
+                  <ul className="mt-2 divide-y divide-[#181818] overflow-hidden rounded-[6px] border border-[#222222] bg-black">
                     {detail.recentComments.map((c) => (
-                      <li key={c.id} className="px-3 py-2 text-[12px]">
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                      <li key={c.id} className="px-3 py-2.5 text-[12.5px]">
+                        <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#737373]">
                           <span className="truncate">{c.ideaTitle}</span>
-                          <StatusMark tone={c.status === "published" ? "win" : "lose"}>
+                          <StatusMark
+                            tone={c.status === "published" ? "win" : "lose"}
+                          >
                             {c.status}
                           </StatusMark>
                         </div>
-                        <p className="mt-1 line-clamp-2 text-foreground/85">
+                        <p className="mt-1 line-clamp-2 text-[#e5e5e5]">
                           {c.content}
                         </p>
                       </li>
@@ -463,12 +460,12 @@ export function UserDetailDialog({
         ) : null}
 
         {detail && !isSelf && (
-          <DialogFooter className="border-t border-border pt-4">
+          <DialogFooter className="border-t border-[#181818] pt-4">
             {detail.status === "active" ? (
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 text-lose shadow-none hover:text-lose"
+                className="h-9 border-[#e36d6d]/35 text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]"
                 onClick={() => onRequestSuspend(detail)}
               >
                 Suspend account
@@ -477,7 +474,7 @@ export function UserDetailDialog({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 text-win shadow-none hover:text-win"
+                className="h-9 border-[#4caf78]/35 text-[#4caf78] hover:bg-[#102219] hover:text-[#4caf78]"
                 onClick={() => onRestoreUser(detail)}
               >
                 Restore account
@@ -526,21 +523,19 @@ export function ModerationDialogs({
           if (!open) onCloseRemoveIdea();
         }}
       >
-        <AlertDialogContent className="border-border bg-card shadow-none">
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display text-[22px] tracking-[-0.03em]">
-              Soft-remove this idea?
-            </AlertDialogTitle>
+            <AlertDialogTitle>Soft-remove this idea?</AlertDialogTitle>
             <AlertDialogDescription>
               “{confirmRemoveIdea?.title}” will be removed from public feeds and
-              author views. The database record is preserved so it can be restored
-              from the Removed filter if needed.
+              author views. The database record is preserved so it can be
+              restored from the Removed filter if needed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="shadow-none">Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-lose text-white shadow-none hover:bg-lose/90"
+              className="border border-[#e36d6d]/40 bg-[#261515] text-[#e36d6d] hover:bg-[#381f1f]"
               onClick={() => {
                 if (confirmRemoveIdea) onConfirmRemoveIdea(confirmRemoveIdea);
               }}
@@ -557,9 +552,9 @@ export function ModerationDialogs({
           if (!open) onCloseRemoveComment();
         }}
       >
-        <AlertDialogContent className="border-border bg-card shadow-none">
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display text-[22px] tracking-[-0.03em]">
+            <AlertDialogTitle>
               Hide this comment from public threads?
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -569,9 +564,9 @@ export function ModerationDialogs({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="shadow-none">Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-lose text-white shadow-none hover:bg-lose/90"
+              className="border border-[#e36d6d]/40 bg-[#261515] text-[#e36d6d] hover:bg-[#381f1f]"
               onClick={() => {
                 if (confirmRemoveComment)
                   onConfirmRemoveComment(confirmRemoveComment);
@@ -589,14 +584,12 @@ export function ModerationDialogs({
           if (!open) onCloseSuspend();
         }}
       >
-        <DialogContent className="rounded-[2px] border-border bg-card shadow-none sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
               Account action
             </p>
-            <DialogTitle className="font-display text-[24px] font-extrabold tracking-[-0.03em]">
-              Suspend {suspendTarget?.username}
-            </DialogTitle>
+            <DialogTitle>Suspend {suspendTarget?.username}</DialogTitle>
             <DialogDescription>
               Suspended accounts are blocked server-side from submitting ideas,
               casting W/L votes, commenting, or filing reports.
@@ -605,7 +598,7 @@ export function ModerationDialogs({
           <div>
             <label
               htmlFor="suspend-reason"
-              className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+              className="text-[12px] font-medium text-[#a1a1a1]"
             >
               Reason (optional, logged &amp; shown to user)
             </label>
@@ -615,19 +608,15 @@ export function ModerationDialogs({
               onChange={(e) => onSuspendReasonChange(e.target.value)}
               maxLength={300}
               placeholder="e.g. Repeated spam submissions"
-              className="mt-2 min-h-20 resize-none border-border bg-background text-[13px]"
+              className="mt-2 min-h-20 resize-none text-[13px]"
             />
           </div>
           <DialogFooter>
-            <Button
-              variant="ghost"
-              className="shadow-none"
-              onClick={onCloseSuspend}
-            >
+            <Button variant="ghost" onClick={onCloseSuspend}>
               Cancel
             </Button>
             <Button
-              className="bg-lose text-white shadow-none hover:bg-lose/90"
+              variant="destructive"
               onClick={() => {
                 if (suspendTarget) {
                   onConfirmSuspend(

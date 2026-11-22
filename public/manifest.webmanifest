@@ -4,8 +4,8 @@
   "description": "Pitch a startup idea. Let the internet decide if it's a W or an L.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f5f0",
-  "theme_color": "#1d1c18",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/logo.svg",

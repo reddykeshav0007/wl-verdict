@@ -1,9 +1,7 @@
-/* DO NOT CHANGE */
 @import "tailwindcss";
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 
-/* DO NOT CHANGE */
 @theme inline {
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
@@ -25,6 +23,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-hover: var(--border-hover);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-win: var(--win);
@@ -32,9 +32,8 @@
   --color-lose: var(--lose);
   --color-lose-soft: var(--lose-soft);
   --color-ochre: var(--ochre);
-  --color-ink: var(--ink);
-  --color-ivory: var(--ivory);
-  --color-paper-deep: var(--paper-deep);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -50,93 +49,56 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* W/L — a warm, printed verdict ledger. Ivory paper, charcoal ink,
-   forest green for W, coral for L, one restrained ochre for editorial marks. */
-:root {
-  --radius: 0.25rem;
-  --background: oklch(0.966 0.013 84);
-  --foreground: oklch(0.235 0.014 70);
-  --card: oklch(0.987 0.007 86);
-  --card-foreground: oklch(0.235 0.014 70);
-  --popover: oklch(0.99 0.006 86);
-  --popover-foreground: oklch(0.235 0.014 70);
-  --primary: oklch(0.235 0.014 70);
-  --primary-foreground: oklch(0.975 0.01 85);
-  --secondary: oklch(0.933 0.015 83);
-  --secondary-foreground: oklch(0.235 0.014 70);
-  --muted: oklch(0.94 0.013 83);
-  --muted-foreground: oklch(0.505 0.018 72);
-  --accent: oklch(0.922 0.02 82);
-  --accent-foreground: oklch(0.235 0.014 70);
-  --destructive: oklch(0.54 0.15 28);
-  --border: oklch(0.858 0.016 80);
-  --input: oklch(0.82 0.016 80);
-  --ring: oklch(0.46 0.02 75);
-  --win: oklch(0.415 0.095 155);
-  --win-soft: oklch(0.928 0.032 155);
-  --lose: oklch(0.56 0.145 30);
-  --lose-soft: oklch(0.948 0.032 30);
-  --ochre: oklch(0.63 0.1 72);
-  --ink: oklch(0.225 0.014 70);
-  --ivory: oklch(0.97 0.012 84);
-  --paper-deep: oklch(0.938 0.018 83);
-  --chart-1: oklch(0.415 0.095 155);
-  --chart-2: oklch(0.56 0.145 30);
-  --chart-3: oklch(0.505 0.018 72);
-  --chart-4: oklch(0.72 0.035 84);
-  --chart-5: oklch(0.33 0.012 70);
-  --sidebar: oklch(0.958 0.013 84);
-  --sidebar-foreground: oklch(0.235 0.014 70);
-  --sidebar-primary: oklch(0.235 0.014 70);
-  --sidebar-primary-foreground: oklch(0.975 0.01 85);
-  --sidebar-accent: oklch(0.922 0.02 82);
-  --sidebar-accent-foreground: oklch(0.235 0.014 70);
-  --sidebar-border: oklch(0.858 0.016 80);
-  --sidebar-ring: oklch(0.46 0.02 75);
-}
-
+/* W/L — Pure Black / Apple-Inspired / Premium Minimalism */
+:root,
 .dark {
-  --background: oklch(0.19 0.012 70);
-  --foreground: oklch(0.96 0.012 85);
-  --card: oklch(0.225 0.014 70);
-  --card-foreground: oklch(0.96 0.012 85);
-  --popover: oklch(0.235 0.014 70);
-  --popover-foreground: oklch(0.96 0.012 85);
-  --primary: oklch(0.95 0.012 85);
-  --primary-foreground: oklch(0.21 0.012 70);
-  --secondary: oklch(0.275 0.014 70);
-  --secondary-foreground: oklch(0.96 0.012 85);
-  --muted: oklch(0.275 0.014 70);
-  --muted-foreground: oklch(0.72 0.016 80);
-  --accent: oklch(0.3 0.016 70);
-  --accent-foreground: oklch(0.96 0.012 85);
-  --destructive: oklch(0.7 0.15 28);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.64 0.016 80);
-  --win: oklch(0.74 0.1 155);
-  --win-soft: oklch(0.32 0.04 155);
-  --lose: oklch(0.73 0.13 30);
-  --lose-soft: oklch(0.33 0.05 30);
-  --ochre: oklch(0.76 0.1 72);
-  --ink: oklch(0.18 0.012 70);
-  --ivory: oklch(0.96 0.012 85);
-  --paper-deep: oklch(0.25 0.014 70);
-  --sidebar: oklch(0.21 0.012 70);
-  --sidebar-foreground: oklch(0.96 0.012 85);
-  --sidebar-primary: oklch(0.95 0.012 85);
-  --sidebar-primary-foreground: oklch(0.21 0.012 70);
-  --sidebar-accent: oklch(0.3 0.016 70);
-  --sidebar-accent-foreground: oklch(0.96 0.012 85);
-  --sidebar-border: oklch(1 0 0 / 14%);
-  --sidebar-ring: oklch(0.64 0.016 80);
+  --radius: 0.375rem;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #080808;
+  --card-foreground: #ffffff;
+  --popover: #0d0d0d;
+  --popover-foreground: #ffffff;
+  --surface-elevated: #0d0d0d;
+  --surface-subtle: #111111;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #111111;
+  --secondary-foreground: #ffffff;
+  --muted: #111111;
+  --muted-foreground: #a1a1a1;
+  --accent: #111111;
+  --accent-foreground: #ffffff;
+  --destructive: #e36d6d;
+  --border: #222222;
+  --border-subtle: #181818;
+  --border-hover: #383838;
+  --input: #222222;
+  --ring: #525252;
+  --win: #4caf78;
+  --win-soft: #102219;
+  --lose: #e36d6d;
+  --lose-soft: #261515;
+  --ochre: #d4a359;
+  --chart-1: #4caf78;
+  --chart-2: #e36d6d;
+  --chart-3: #a1a1a1;
+  --chart-4: #737373;
+  --chart-5: #525252;
+  --sidebar: #080808;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #111111;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #222222;
+  --sidebar-ring: #525252;
 }
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -144,13 +106,15 @@
     @apply border-border outline-ring/50;
   }
   html {
+    color-scheme: dark;
+    background-color: #000000;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    font-synthesis-weight: none;
+    background-color: #000000;
+    color: #ffffff;
     text-rendering: optimizeLegibility;
   }
   h1,
@@ -158,59 +122,49 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
   ::selection {
-    background: oklch(0.86 0.06 155 / 55%);
-    color: oklch(0.22 0.012 70);
+    background: #ffffff;
+    color: #000000;
   }
   button:not([disabled]),
   [role="button"]:not([disabled]) {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 3px;
+    outline: 1.5px solid #ffffff;
+    outline-offset: 2px;
   }
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: transparent;
+    background: #000000;
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.82 0.016 80);
-    border: 3px solid var(--background);
+    background: #222222;
     border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #383838;
   }
 }
 
 @layer components {
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     line-height: 1.4;
     text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
-  .display {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.05em;
-    line-height: 0.92;
-  }
-  .serif-accent {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.015em;
+    color: #737373;
   }
   .no-scrollbar {
     scrollbar-width: none;
@@ -218,24 +172,13 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  .editorial-rule {
-    border-top: 1px solid var(--border);
-  }
   .idea-prose p {
-    margin-bottom: 1.15rem;
-    line-height: 1.8;
+    margin-bottom: 1.25rem;
+    line-height: 1.75;
+    color: #e5e5e5;
   }
   .idea-prose p:last-child {
     margin-bottom: 0;
-  }
-  .idea-prose--dropcap > p:first-child::first-letter {
-    float: left;
-    padding-right: 0.14em;
-    padding-top: 0.06em;
-    font-family: var(--font-serif);
-    font-size: 3.9em;
-    line-height: 0.72;
-    color: var(--foreground);
   }
 }
 

@@ -11,7 +11,7 @@ function AnimatedPercent({ value }: { value: number }) {
   useEffect(() => {
     if (reduceMotion) return;
     const controls = animate(current.current, value, {
-      duration: 0.6,
+      duration: 0.45,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (next) => {
         current.current = next;
@@ -27,14 +27,12 @@ function AnimatedPercent({ value }: { value: number }) {
 }
 
 /**
- * W/L split. With zero votes it says so plainly instead of drawing a 50/50 (or
- * 0%) result that doesn't exist.
+ * Proportional W/L verdict bar. Shows plain 0-vote state when unvoted.
  */
 export function VerdictBar({
   wVotes,
   lVotes,
   size = "sm",
-  tone = "light",
   className,
   showLabels = true,
 }: {
@@ -47,37 +45,19 @@ export function VerdictBar({
 }) {
   const reduceMotion = useReducedMotion();
   const { w, l, total } = splitPercentages(wVotes, lVotes);
-  const barHeight = size === "lg" ? "h-2.5" : "h-[7px]";
-  const dark = tone === "dark";
+  const barHeight = size === "lg" ? "h-[6px]" : "h-[4px]";
 
   if (total === 0) {
     return (
       <div className={className}>
         {showLabels && (
-          <div
-            className={cn(
-              "flex items-baseline justify-between text-[11px]",
-              dark ? "text-ivory/45" : "text-muted-foreground",
-            )}
-          >
-            <span className="font-medium uppercase tracking-[0.16em]">
-              Awaiting verdict
-            </span>
-            <span>0 votes</span>
+          <div className="mb-2 flex items-baseline justify-between text-[12px] text-[#737373]">
+            <span>Awaiting verdict</span>
+            <span className="font-mono text-[11px] tabular-nums">0 votes</span>
           </div>
         )}
         <div
-          className={cn(
-            "w-full border border-dashed",
-            dark ? "border-ivory/25" : "border-border",
-            showLabels && "mt-2",
-            barHeight,
-          )}
-          style={{
-            backgroundImage: dark
-              ? "repeating-linear-gradient(90deg, rgba(248,244,234,0.18) 0, rgba(248,244,234,0.18) 1px, transparent 1px, transparent 9px)"
-              : "repeating-linear-gradient(90deg, var(--border) 0, var(--border) 1px, transparent 1px, transparent 9px)",
-          }}
+          className={cn("w-full rounded-full bg-[#181818]", barHeight)}
           aria-hidden="true"
         />
       </div>
@@ -87,57 +67,38 @@ export function VerdictBar({
   return (
     <div className={className}>
       {showLabels && (
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
           <span
             className={cn(
-              "flex items-baseline gap-1.5 font-semibold tabular-nums text-win",
-              size === "lg" ? "text-[17px]" : "text-[12px]",
+              "inline-flex items-baseline gap-1 font-mono font-semibold tabular-nums text-[#4caf78]",
+              size === "lg" ? "text-[15px]" : "text-[12px]",
             )}
           >
-            <span
-              className={cn(
-                "font-sans font-semibold uppercase tracking-[0.12em]",
-                size === "lg" ? "text-[10px]" : "text-[9px]",
-                "opacity-75",
-              )}
-            >
-              W
-            </span>
+            <span className="text-[11px] font-medium opacity-80">W</span>
             <AnimatedPercent value={w} />
           </span>
           <span
             className={cn(
-              "tabular-nums",
-              dark ? "text-ivory/45" : "text-muted-foreground",
-              size === "lg" ? "text-[11px]" : "text-[10.5px]",
+              "font-mono tabular-nums text-[#737373]",
+              size === "lg" ? "text-[12px]" : "text-[11px]",
             )}
           >
             {formatCount(total)} {total === 1 ? "vote" : "votes"}
           </span>
           <span
             className={cn(
-              "flex flex-row-reverse items-baseline gap-1.5 font-semibold tabular-nums text-lose",
-              size === "lg" ? "text-[17px]" : "text-[12px]",
+              "inline-flex items-baseline gap-1 font-mono font-semibold tabular-nums text-[#e36d6d]",
+              size === "lg" ? "text-[15px]" : "text-[12px]",
             )}
           >
-            <span
-              className={cn(
-                "font-sans font-semibold uppercase tracking-[0.12em]",
-                size === "lg" ? "text-[10px]" : "text-[9px]",
-                "opacity-75",
-              )}
-            >
-              L
-            </span>
             <AnimatedPercent value={l} />
+            <span className="text-[11px] font-medium opacity-80">L</span>
           </span>
         </div>
       )}
       <div
         className={cn(
-          "flex w-full overflow-hidden",
-          dark ? "bg-ivory/12" : "bg-secondary",
-          showLabels && (size === "lg" ? "mt-3" : "mt-2"),
+          "flex w-full overflow-hidden rounded-full bg-[#181818]",
           barHeight,
         )}
         role="img"
@@ -145,31 +106,28 @@ export function VerdictBar({
       >
         {w > 0 && (
           <motion.div
-            className="bg-win"
+            className="bg-[#4caf78]"
             initial={false}
             animate={{ width: `${w}%` }}
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
             }
           />
         )}
         {w > 0 && l > 0 && (
-          <span
-            className={cn("w-[3px] shrink-0", dark ? "bg-ink" : "bg-card")}
-            aria-hidden="true"
-          />
+          <span className="w-[2px] shrink-0 bg-black" aria-hidden="true" />
         )}
         {l > 0 && (
           <motion.div
-            className={cn("bg-lose", w > 0 ? "flex-1" : "w-full")}
+            className={cn("bg-[#e36d6d]", w > 0 ? "flex-1" : "w-full")}
             initial={false}
             animate={{ width: w > 0 ? undefined : `${l}%` }}
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
             }
           />
         )}

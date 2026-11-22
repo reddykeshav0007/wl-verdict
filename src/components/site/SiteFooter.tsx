@@ -17,48 +17,36 @@ const TAKE_PART = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-white/10 bg-ink text-ivory">
-      <div className="mx-auto w-full max-w-[1240px] px-5 py-14 sm:px-8 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.6fr_0.7fr_0.7fr]">
+    <footer className="mt-24 border-t border-[#181818] bg-black text-white">
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-14 sm:px-8 sm:py-16">
+        <div className="grid gap-12 md:grid-cols-[1.6fr_0.7fr_0.7fr]">
           <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-ivory/40">
-              The verdict ledger
-            </p>
             <Link
               to="/"
-              className="group mt-6 inline-flex"
+              className="inline-flex transition-opacity hover:opacity-80"
               aria-label="W/L — home"
             >
-              <Brand className="text-[64px] text-ivory sm:text-[82px]" />
+              <Brand className="text-[28px]" />
             </Link>
-            <p className="mt-6 max-w-sm text-[14px] leading-relaxed text-ivory/55">
+            <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-[#737373]">
               Every idea gets a verdict. Pitch it, and let the internet decide
               whether it deserves to exist.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.16em]">
-              <span className="flex items-center gap-2 text-ivory/65">
-                <span className="h-3 w-1 bg-win" aria-hidden="true" />
-                W — build it
-              </span>
-              <span className="flex items-center gap-2 text-ivory/65">
-                <span className="h-3 w-1 bg-lose" aria-hidden="true" />
-                L — leave it
-              </span>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium">
+              <span className="text-[#4caf78]">W — Build it</span>
+              <span className="text-[#e36d6d]">L — Leave it</span>
             </div>
           </div>
 
           <nav aria-label="Explore">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-ivory/35">
-              Explore
-            </p>
-            <ul className="mt-5 space-y-3">
+            <p className="text-[12px] font-medium text-[#737373]">Explore</p>
+            <ul className="mt-4 space-y-2.5">
               {EXPLORE.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="group inline-flex items-center gap-2 text-[13px] text-ivory/65 transition-colors hover:text-ivory"
+                    className="text-[14px] text-[#a1a1a1] transition-colors hover:text-white"
                   >
-                    <span className="h-px w-0 bg-win transition-[width] duration-300 group-hover:w-4" />
                     {item.label}
                   </Link>
                 </li>
@@ -66,18 +54,15 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <nav aria-label="Take part">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-ivory/35">
-              Take part
-            </p>
-            <ul className="mt-5 space-y-3">
+          <nav aria-label="Participate">
+            <p className="text-[12px] font-medium text-[#737373]">Participate</p>
+            <ul className="mt-4 space-y-2.5">
               {TAKE_PART.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="group inline-flex items-center gap-2 text-[13px] text-ivory/65 transition-colors hover:text-ivory"
+                    className="text-[14px] text-[#a1a1a1] transition-colors hover:text-white"
                   >
-                    <span className="h-px w-0 bg-lose transition-[width] duration-300 group-hover:w-4" />
                     {item.label}
                   </Link>
                 </li>
@@ -86,11 +71,9 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-[10px] text-ivory/35 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} W/L. Ideas belong to the people who pitch them.</p>
-          <p className="tracking-[0.16em] uppercase">
-            One person. One vote. No scoreboard.
-          </p>
+        <div className="mt-14 flex flex-col gap-3 border-t border-[#181818] pt-6 text-[12px] text-[#525252] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} W/L</p>
+          <p>One person. One vote.</p>
         </div>
       </div>
     </footer>

@@ -16,7 +16,6 @@ export function VoteButtons({
   lVotes,
   layout = "row",
   compact = false,
-  tone = "light",
 }: {
   ideaId: string;
   wVotes: number;
@@ -34,7 +33,6 @@ export function VoteButtons({
   const [announcement, setAnnouncement] = useState("");
 
   const current = voteFor(ideaId);
-  const dark = tone === "dark";
 
   const vote = async (voteType: VoteType) => {
     if (!isAuthenticated) {
@@ -71,27 +69,14 @@ export function VoteButtons({
     const selected = current === type;
     if (selected) {
       return type === "W"
-        ? "border-win bg-win text-white"
-        : "border-lose bg-lose text-white";
-    }
-    if (compact) {
-      return cn(
-        "border bg-transparent",
-        dark
-          ? "border-ivory/20 text-ivory/60 hover:border-ivory/55 hover:text-ivory"
-          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-        type === "W"
-          ? "hover:border-win/60 hover:text-win"
-          : "hover:border-lose/60 hover:text-lose",
-      );
+        ? "border-[#4caf78]/70 bg-[#102219] text-[#4caf78]"
+        : "border-[#e36d6d]/70 bg-[#261515] text-[#e36d6d]";
     }
     return cn(
-      dark
-        ? "border-ivory/20 bg-transparent text-ivory/65 hover:border-ivory/45 hover:text-ivory"
-        : "border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground",
+      "border-[#222222] bg-black text-[#a1a1a1] hover:bg-[#111111]",
       type === "W"
-        ? "hover:border-win/45 hover:text-win"
-        : "hover:border-lose/45 hover:text-lose",
+        ? "hover:border-[#4caf78]/50 hover:text-[#4caf78]"
+        : "hover:border-[#e36d6d]/50 hover:text-[#e36d6d]",
     );
   };
 
@@ -110,32 +95,30 @@ export function VoteButtons({
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => vote("W")}
         aria-pressed={current === "W"}
-        aria-label="Vote W — It's a W"
-        title="Vote W — build it"
+        aria-label="Vote W — Build it"
+        title="Vote W — Build it"
         disabled={pending !== null}
         className={cn(
-          "group/vote relative inline-flex items-center justify-center border font-medium transition-[background-color,border-color,color] duration-200 disabled:opacity-65",
+          "inline-flex items-center justify-center rounded-[6px] border font-medium transition-colors duration-150 disabled:opacity-50",
           compact
-            ? "h-10 min-w-[44px] px-2 font-display text-[13px] font-bold sm:h-8 sm:min-w-[34px]"
-            : "h-10 gap-2 px-3.5 text-[12px]",
-          layout === "stack" && !compact && "h-11 w-full justify-start px-4 text-[13px]",
+            ? "h-9 min-w-[42px] px-2.5 text-[13px] font-semibold sm:h-8 sm:min-w-[38px]"
+            : "h-11 gap-2 px-4 text-[13px]",
+          layout === "stack" && !compact && "w-full justify-between px-4",
           buttonClass("W"),
         )}
       >
-        {pending === "W" ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <span className="font-display text-[14px] font-bold tracking-[0.02em]">
-            W
+        <span className="flex items-center gap-2">
+          {pending === "W" ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : (
+            <span className="font-semibold tracking-[-0.01em]">W</span>
+          )}
+          {!compact && <span className="font-normal text-inherit/80">Build it</span>}
+        </span>
+        {!compact && layout === "stack" && (
+          <span className="font-mono text-[11px] opacity-60">
+            {current === "W" ? "Selected" : "Vote W"}
           </span>
-        )}
-        {!compact && (
-          <>
-            <span aria-hidden="true" className="opacity-30">
-              /
-            </span>
-            <span>It&apos;s a W</span>
-          </>
         )}
       </motion.button>
 
@@ -144,32 +127,30 @@ export function VoteButtons({
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => vote("L")}
         aria-pressed={current === "L"}
-        aria-label="Vote L — It's an L"
-        title="Vote L — leave it"
+        aria-label="Vote L — Leave it"
+        title="Vote L — Leave it"
         disabled={pending !== null}
         className={cn(
-          "group/vote relative inline-flex items-center justify-center border font-medium transition-[background-color,border-color,color] duration-200 disabled:opacity-65",
+          "inline-flex items-center justify-center rounded-[6px] border font-medium transition-colors duration-150 disabled:opacity-50",
           compact
-            ? "h-10 min-w-[44px] px-2 font-display text-[13px] font-bold sm:h-8 sm:min-w-[34px]"
-            : "h-10 gap-2 px-3.5 text-[12px]",
-          layout === "stack" && !compact && "h-11 w-full justify-start px-4 text-[13px]",
+            ? "h-9 min-w-[42px] px-2.5 text-[13px] font-semibold sm:h-8 sm:min-w-[38px]"
+            : "h-11 gap-2 px-4 text-[13px]",
+          layout === "stack" && !compact && "w-full justify-between px-4",
           buttonClass("L"),
         )}
       >
-        {pending === "L" ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <span className="font-display text-[14px] font-bold tracking-[0.02em]">
-            L
+        <span className="flex items-center gap-2">
+          {pending === "L" ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : (
+            <span className="font-semibold tracking-[-0.01em]">L</span>
+          )}
+          {!compact && <span className="font-normal text-inherit/80">Leave it</span>}
+        </span>
+        {!compact && layout === "stack" && (
+          <span className="font-mono text-[11px] opacity-60">
+            {current === "L" ? "Selected" : "Vote L"}
           </span>
-        )}
-        {!compact && (
-          <>
-            <span aria-hidden="true" className="opacity-30">
-              /
-            </span>
-            <span>It&apos;s an L</span>
-          </>
         )}
       </motion.button>
 

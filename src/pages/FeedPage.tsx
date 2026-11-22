@@ -1,64 +1,51 @@
 import { IdeaFeed } from "@/components/idea/IdeaFeed";
 import type { FeedSort } from "@/lib/categories";
 import { usePageMeta } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { Link } from "react-router";
 
 const COPY: Record<
   FeedSort,
   {
-    number: string;
     eyebrow: string;
     title: string;
     description: string;
-    footnote: string;
     meta: string;
   }
 > = {
   trending: {
-    number: "01",
-    eyebrow: "Right now",
+    eyebrow: "Feed · Trending",
     title: "Trending",
     description:
-      "The ideas gathering votes and arguments at this moment, weighted toward recent activity. Old threads fade; new ones earn their place.",
-    footnote: "Ranked by recent votes, discussion and time decay.",
-    meta: "The startup ideas the internet is debating right now. Ranked by recent votes, comments and time decay.",
+      "Ideas gathering votes and discussion right now, weighted toward recent momentum.",
+    meta: "The startup ideas the internet is debating right now.",
   },
   new: {
-    number: "02",
-    eyebrow: "Latest dispatches",
+    eyebrow: "Feed · Chronological",
     title: "New",
     description:
-      "The most recent pitches, straight from the people who thought of them. No popularity filter — just what arrived.",
-    footnote: "Filed in chronological order, newest first.",
+      "The latest startup pitches straight from the founders who submitted them.",
     meta: "The latest startup ideas pitched on W/L, in chronological order.",
   },
   featured: {
-    number: "03",
-    eyebrow: "The editors' shelf",
+    eyebrow: "Feed · Curated",
     title: "Featured",
     description:
-      "A small, hand-picked selection of pitches worth slowing down for. Chosen by the editors, judged by everyone else.",
-    footnote: "Curated by the W/L editors. The verdict remains the community's.",
-    meta: "Hand-picked startup ideas featured by the W/L editors, each with its community verdict.",
+      "A hand-picked shelf of pitches worth reading closely. The verdict stays with the community.",
+    meta: "Hand-picked startup ideas featured on W/L.",
   },
   topW: {
-    number: "04",
-    eyebrow: "The winners",
+    eyebrow: "Feed · Most Backed",
     title: "Top W",
     description:
-      "Ideas the internet has backed. Ranked by the strength and volume of W votes — the cases people want to see built.",
-    footnote: "Ranked by W share and vote volume.",
-    meta: "The startup ideas with the strongest W verdicts on W/L, ranked by community support.",
+      "Ideas the internet wants to see built, ranked by W share and vote volume.",
+    meta: "The startup ideas with the strongest W verdicts on W/L.",
   },
   topL: {
-    number: "05",
-    eyebrow: "The rejected",
+    eyebrow: "Feed · Turned Down",
     title: "Top L",
     description:
-      "Ideas the internet has turned down. A useful archive of what not to build, and a reminder that every verdict is an argument.",
-    footnote: "Ranked by L share and vote volume.",
-    meta: "The startup ideas with the strongest L verdicts on W/L, ranked by community rejection.",
+      "Ideas the internet turned down, ranked by L share and vote volume.",
+    meta: "The startup ideas with the strongest L verdicts on W/L.",
   },
 };
 
@@ -71,51 +58,30 @@ export default function FeedPage({ sort }: { sort: FeedSort }) {
     path: `/${sort === "topW" ? "top-w" : sort === "topL" ? "top-l" : sort}`,
   });
 
-  const accent =
-    sort === "topW" ? "bg-win" : sort === "topL" ? "bg-lose" : "bg-foreground";
-
   return (
-    <>
-      <section className="border-b border-border">
-        <div className="mx-auto w-full max-w-[1120px] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-10">
-          <div className="flex items-center justify-between border-b border-border/70 pb-4 text-[9px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Link to="/" className="transition-colors hover:text-foreground">
-                The ledger
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span className="text-foreground">{copy.title}</span>
-            </div>
-            <span className="tabular-nums">Section {copy.number}</span>
+    <div className="bg-black text-white">
+      <section className="border-b border-[#181818]">
+        <div className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12">
+          <div className="flex items-center gap-2 text-[12px] text-[#737373]">
+            <Link to="/" className="transition-colors hover:text-white">
+              W/L
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#a1a1a1]">{copy.title}</span>
           </div>
 
-          <div className="mt-9 grid items-end gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-14">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className={cn("h-[2px] w-8", accent)} aria-hidden="true" />
-                <span className="eyebrow text-foreground/60">{copy.eyebrow}</span>
-              </div>
-              <h1 className="mt-4 font-display text-[clamp(3.2rem,9vw,6.5rem)] font-extrabold leading-[0.86] tracking-[-0.06em]">
-                {copy.title}
-              </h1>
-            </div>
-
-            <div className="lg:border-l lg:border-border lg:pl-8">
-              <p className="max-w-md text-[14px] leading-[1.75] text-muted-foreground">
-                {copy.description}
-              </p>
-              <p className="mt-4 flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground/80">
-                <span className="size-1 bg-border" aria-hidden="true" />
-                {copy.footnote}
-              </p>
-            </div>
-          </div>
+          <h1 className="mt-5 text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em] text-white">
+            {copy.title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#a1a1a1]">
+            {copy.description}
+          </p>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-[1000px] px-5 py-9 sm:px-8 sm:py-12">
+      <section className="mx-auto w-full max-w-[1200px] px-5 py-8 sm:px-8 sm:py-10">
         <IdeaFeed initialSort={sort} showTabs={false} pageSize={12} />
       </section>
-    </>
+    </div>
   );
 }

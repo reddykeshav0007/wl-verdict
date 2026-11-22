@@ -9,8 +9,6 @@ export function AppShell() {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    // Deep links (e.g. /dashboard#profile) scroll to the section once the
-    // lazy route has painted; otherwise start at the top of the new page.
     const timer = window.setTimeout(() => {
       const target = location.hash
         ? document.getElementById(location.hash.slice(1))
@@ -25,10 +23,10 @@ export function AppShell() {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-black text-white">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
       >
         Skip to content
       </a>
@@ -36,9 +34,9 @@ export function AppShell() {
       <motion.main
         id="main"
         key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         className="flex-1"
       >
         <Outlet />

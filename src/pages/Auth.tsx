@@ -51,92 +51,81 @@ export default function AuthPage({
   }, [authLoading, isAuthenticated, navigate, redirect]);
 
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[1.06fr_0.94fr]">
-      {/* Editorial panel */}
-      <aside className="relative hidden overflow-hidden bg-ink text-ivory lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
-        <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-5">
+    <div className="grid min-h-dvh bg-black text-white lg:grid-cols-[1.04fr_0.96fr]">
+      {/* Brand & Verdict Context Panel */}
+      <aside className="hidden border-r border-[#181818] bg-[#080808] lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
+        <div className="flex items-center justify-between border-b border-[#181818] pb-5">
           <Link to="/" aria-label="W/L — home" className="inline-flex">
-            <Brand className="text-[27px] text-ivory" />
+            <Brand className="text-[22px] text-white" />
           </Link>
-          <span className="text-[8.5px] font-semibold uppercase tracking-[0.22em] text-ivory/35">
-            The verdict ledger
+          <span className="text-[12px] text-[#737373]">
+            Startup idea verdicts
           </span>
         </div>
 
-        <div className="relative z-10 my-auto max-w-lg py-12">
-          <p className="flex items-center gap-2.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-ivory/40">
-            <span className="size-1.5 bg-win" aria-hidden="true" />
-            Members&apos; entrance
+        <div className="my-auto max-w-lg py-12">
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
+            Member access
           </p>
-          <h1 className="mt-5 font-display text-[clamp(3.2rem,5vw,4.8rem)] font-extrabold leading-[0.9] tracking-[-0.06em]">
-            Every idea
-            <br />
-            gets a{" "}
-            <span className="serif-accent font-normal text-ivory">verdict.</span>
+          <h1 className="mt-4 text-[clamp(2.5rem,4.4vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white">
+            Every idea gets a verdict.
           </h1>
-          <p className="mt-6 max-w-sm text-[13.5px] leading-[1.8] text-ivory/50">
-            Take a seat in the jury. Pitch the ideas you believe in, vote on the
-            ones you don&apos;t, and change your mind when the argument earns it.
+          <p className="mt-4 max-w-md text-[15px] leading-[1.65] text-[#a1a1a1]">
+            Pitch the startup ideas you believe in, vote on the ones you
+            don&apos;t, and change your verdict when the argument earns it.
           </p>
 
-          <div className="mt-10 grid grid-cols-2 border-y border-white/10">
-            <div className="py-5 pr-5">
-              <p className="font-display text-[54px] font-extrabold leading-[0.7] tracking-[-0.08em] text-win">
+          <div className="mt-10 grid grid-cols-2 divide-x divide-[#181818] overflow-hidden rounded-[8px] border border-[#222222] bg-black">
+            <div className="bg-[#102219]/60 p-6">
+              <p className="text-[40px] font-bold leading-none tracking-[-0.04em] text-[#4caf78]">
                 W
               </p>
-              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory/70">
+              <p className="mt-4 text-[13px] font-semibold text-white">
                 Build it
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-ivory/35">
-                The idea deserves a shot.
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a1]">
+                Strong wedge, real problem, worth shipping.
               </p>
             </div>
-            <div className="border-l border-white/10 py-5 pl-5">
-              <p className="font-display text-[54px] font-extrabold leading-[0.7] tracking-[-0.08em] text-lose">
+            <div className="bg-[#261515]/60 p-6">
+              <p className="text-[40px] font-bold leading-none tracking-[-0.04em] text-[#e36d6d]">
                 L
               </p>
-              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory/70">
+              <p className="mt-4 text-[13px] font-semibold text-white">
                 Leave it
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-ivory/35">
-                The case doesn&apos;t hold up.
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a1]">
+                Weak demand, crowded, or better left unbuilt.
               </p>
             </div>
           </div>
 
-          <p className="mt-5 font-serif text-[15px] italic text-ivory/35">
-            One person. One active vote. No scoreboard.
+          <p className="mt-5 text-[13px] text-[#737373]">
+            One person. One active vote. Editable anytime.
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 text-[8.5px] uppercase tracking-[0.18em] text-ivory/30">
+        <div className="flex items-center justify-between border-t border-[#181818] pt-5 text-[12px] text-[#525252]">
           <span>Pitch it. Let the internet decide.</span>
-          <span>No. 001 — 2026</span>
+          <span>W/L</span>
         </div>
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 -right-8 font-display text-[280px] font-extrabold leading-none tracking-[-0.1em] text-white/[0.025]"
-        >
-          /
-        </span>
       </aside>
 
-      {/* Sign-in side */}
-      <main className="flex min-h-dvh flex-col px-5 py-6 sm:px-10 lg:px-12 xl:px-16">
+      {/* Sign-in Column */}
+      <main className="flex min-h-dvh flex-col bg-black px-5 py-6 sm:px-10 lg:px-12 xl:px-16">
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="group inline-flex items-center gap-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            className="group inline-flex items-center gap-1.5 text-[13px] text-[#737373] transition-colors hover:text-white"
           >
-            <ArrowLeft className="size-3.5 transition-transform duration-300 group-hover:-translate-x-0.5" />
+            <ArrowLeft className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
             Back to W/L
           </Link>
           <Link to="/" className="lg:hidden" aria-label="W/L — home">
-            <Brand className="text-[23px]" />
+            <Brand className="text-[20px] text-white" />
           </Link>
-          <span className="hidden text-[8.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground lg:block">
-            Secure email &amp; Google access
+          <span className="hidden text-[12px] text-[#737373] lg:block">
+            Email OTP &amp; Google sign-in
           </span>
         </div>
 
@@ -144,39 +133,35 @@ export default function AuthPage({
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-[26rem] py-10"
           >
             {!isConfigured ? (
               <div
                 role="status"
-                className="border border-border bg-secondary/50 px-4 py-3 text-[12px] leading-relaxed text-muted-foreground"
+                className="rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-3.5 text-[13px] leading-relaxed text-[#a1a1a1]"
               >
                 Clerk sign-in requires{" "}
-                <code className="font-mono text-foreground">
+                <code className="font-mono text-white">
                   VITE_CLERK_PUBLISHABLE_KEY
                 </code>{" "}
                 to be set in the environment.
               </div>
             ) : authLoading ? (
-              <div className="flex items-center gap-2.5 border border-border bg-card px-5 py-6 text-[12.5px] text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" />
+              <div className="flex items-center gap-2.5 rounded-[8px] border border-[#222222] bg-[#080808] px-5 py-6 text-[13.5px] text-[#a1a1a1]">
+                <Loader2 className="size-4 animate-spin text-white" />
                 Checking your session…
               </div>
             ) : (
               <>
                 <div className="mb-6">
-                  <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-semibold tabular-nums tracking-[0.14em] text-muted-foreground">
-                      01
-                    </span>
-                    <span className="h-px w-7 bg-border" aria-hidden="true" />
-                    <p className="eyebrow text-foreground/60">Identity</p>
-                  </div>
-                  <h1 className="mt-3 font-display text-[34px] font-extrabold leading-[1.02] tracking-[-0.05em] sm:text-[38px]">
-                    Enter the ledger.
+                  <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
+                    Account
+                  </p>
+                  <h1 className="mt-2 text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-white">
+                    Sign in to W/L
                   </h1>
-                  <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-[14px] leading-relaxed text-[#a1a1a1]">
                     Use email OTP or Google sign-in. New accounts are created
                     automatically.
                   </p>
@@ -190,35 +175,52 @@ export default function AuthPage({
                   signUpFallbackRedirectUrl={redirect}
                   appearance={{
                     variables: {
-                      colorPrimary: "#2b2824",
-                      colorText: "#2b2824",
-                      colorTextSecondary: "#706a60",
-                      colorBackground: "#fdfbf6",
-                      colorInputBackground: "#f7f3e9",
-                      colorInputText: "#2b2824",
-                      borderRadius: "2px",
+                      colorPrimary: "#ffffff",
+                      colorText: "#ffffff",
+                      colorTextSecondary: "#a1a1a1",
+                      colorBackground: "#080808",
+                      colorInputBackground: "#000000",
+                      colorInputText: "#ffffff",
+                      colorDanger: "#e36d6d",
+                      colorSuccess: "#4caf78",
+                      colorNeutral: "#222222",
+                      borderRadius: "6px",
                       fontFamily: "inherit",
                     },
                     elements: {
                       rootBox: "w-full",
-                      cardBox: "w-full shadow-none border border-border rounded-[2px]",
-                      card: "w-full bg-card shadow-none p-6",
+                      cardBox:
+                        "w-full shadow-none border border-[#222222] rounded-[8px] bg-[#080808]",
+                      card: "w-full bg-[#080808] shadow-none p-6 text-white",
                       headerTitle: "hidden",
                       headerSubtitle: "hidden",
                       socialButtonsBlockButton:
-                        "border border-border bg-background hover:bg-secondary/60 shadow-none text-foreground h-11",
-                      formButtonPrimary:
-                        "bg-foreground text-background hover:bg-foreground/90 shadow-none h-11",
+                        "border border-[#222222] bg-black hover:bg-[#111111] shadow-none text-white h-11 rounded-[6px] transition-colors",
+                      socialButtonsBlockButtonText:
+                        "text-white text-[13.5px] font-medium",
+                      dividerLine: "bg-[#181818]",
+                      dividerText: "text-[#737373] text-[12px]",
+                      formFieldLabel: "text-[#a1a1a1] text-[12.5px] font-medium",
                       formFieldInput:
-                        "border border-border bg-background shadow-none h-11",
-                      footer: "bg-card border-t border-border/60",
+                        "border border-[#222222] bg-black text-white placeholder:text-[#525252] shadow-none h-11 rounded-[6px] focus:border-[#737373]",
+                      formButtonPrimary:
+                        "bg-white text-black hover:bg-[#e5e5e5] shadow-none h-11 rounded-[6px] font-medium",
+                      footer: "bg-[#080808] border-t border-[#181818]",
+                      footerActionText: "text-[#737373]",
+                      footerActionLink: "text-white hover:text-[#a1a1a1]",
+                      identityPreviewText: "text-white",
+                      identityPreviewEditButton:
+                        "text-[#a1a1a1] hover:text-white",
+                      formResendCodeLink: "text-white hover:text-[#a1a1a1]",
+                      otpCodeFieldInput:
+                        "border border-[#222222] bg-black text-white rounded-[6px]",
                     },
                   }}
                 />
 
                 {isEmbeddedIframe && (
-                  <div className="mt-5 border border-border bg-card/80 px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
-                    <p className="font-medium text-foreground">
+                  <div className="mt-5 rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-3.5 text-[12.5px] leading-relaxed text-[#a1a1a1]">
+                    <p className="font-medium text-white">
                       Embedded preview note
                     </p>
                     <p className="mt-1">
@@ -230,10 +232,10 @@ export default function AuthPage({
                       href={window.location.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                      className="mt-2 inline-flex items-center gap-1 font-medium text-white underline decoration-[#383838] underline-offset-4 hover:decoration-white"
                     >
                       Open in new browser tab
-                      <ArrowUpRight className="size-3" />
+                      <ArrowUpRight className="size-3.5" />
                     </a>
                   </div>
                 )}
@@ -242,8 +244,8 @@ export default function AuthPage({
           </motion.div>
         </div>
 
-        <p className="border-t border-border pt-4 text-center text-[9.5px] leading-relaxed text-muted-foreground lg:text-left">
-          By continuing you agree to keep the argument about ideas, not people.
+        <p className="border-t border-[#181818] pt-4 text-center text-[12px] text-[#737373] lg:text-left">
+          By continuing you agree to critique ideas constructively, not people.
         </p>
       </main>
     </div>

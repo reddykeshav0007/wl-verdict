@@ -318,18 +318,89 @@ test("POST /api/ideas persists new idea in Postgres, generates valid slug, and G
   });
 });
 
-test("Vercel serverless entrypoint and vercel.json preserve /api/* routing alongside SPA fallback", () => {
+test("Vercel serverless entrypoint, compiled dist-server, and vercel.json resolve cleanly in production ESM", async () => {
   assert.equal(typeof vercelHandler, "function");
+
+  const apiEntrySource = fs.readFileSync(
+    path.resolve(process.cwd(), "api/index.ts"),
+    "utf8",
+  );
+  assert.match(apiEntrySource, /\.\.\/dist-server\/server\/app\.js/);
+  assert.doesNotMatch(apiEntrySource, /server\/app\.ts/);
+
+  const compiledAppPath = path.resolve(
+    process.cwd(),
+    "dist-server/server/app.js",
+  );
+  assert.ok(
+    fs.existsSync(compiledAppPath),
+    "Expected compiled server entry point dist-server/server/app.js to exist",
+  );
+
+  for (const rel of [
+    "dist-server/server/adminAuth.js",
+    "dist-server/server/adminService.js",
+    "dist-server/server/auth.js",
+    "dist-server/server/db.js",
+    "dist-server/server/errors.js",
+    "dist-server/server/publicService.js",
+    "dist-server/server/rateLimit.js",
+    "dist-server/server/schema.js",
+    "dist-server/src/lib/categories.js",
+  ]) {
+    const full = path.resolve(process.cwd(), rel);
+    assert.ok(fs.existsSync(full), `Missing compiled runtime file: ${rel}`);
+    const content = fs.readFileSync(full, "utf8");
+    assert.doesNotMatch(
+      content,
+      /from\s+["'][^"']+\.ts["']/,
+      `Compiled JS file ${rel} must not contain .ts import specifiers`,
+    );
+  }
 
   const vercelJsonPath = path.resolve(process.cwd(), "vercel.json");
   const config = JSON.parse(fs.readFileSync(vercelJsonPath, "utf8")) as {
+    buildCommand?: string;
+    outputDirectory?: string;
+    functions?: Record<string, { includeFiles?: string }>;
     rewrites?: Array<{ source: string; destination: string }>;
   };
 
+  assert.equal(config.buildCommand, "npm run build");
+  assert.equal(config.outputDirectory, "dist");
+  assert.equal(
+    config.functions?.["api/index.ts"]?.includeFiles,
+    "dist-server/**",
+  );
   assert.ok(Array.isArray(config.rewrites));
   assert.deepEqual(config.rewrites, [
     { source: "/api", destination: "/api/index.ts" },
     { source: "/api/(.*)", destination: "/api/index.ts" },
     { source: "/((?!api$|api/|assets/).*)", destination: "/index.html" },
   ]);
+
+  // Verify the compiled JavaScript server module itself boots and serves API routes
+  const compiledModule = (await import(
+    "../dist-server/server/app.js"
+  )) as { createApiApp: typeof createApiApp };
+  assert.equal(typeof compiledModule.createApiApp, "function");
+
+  const compiledApp = compiledModule.createApiApp({
+    isDbConfigured: () => false,
+    disableRateLimit: true,
+  });
+  await withTestServer(compiledApp, async (baseUrl) => {
+    const statsRes = await fetch(`${baseUrl}/api/stats`);
+    assert.equal(statsRes.status, 200);
+    assert.deepEqual(await statsRes.json(), {
+      ideas: 0,
+      votes: 0,
+      comments: 0,
+    });
+
+    const ideasRes = await fetch(`${baseUrl}/api/ideas`);
+    assert.equal(ideasRes.status, 200);
+    assert.deepEqual(await ideasRes.json(), []);
+  });
 });
+

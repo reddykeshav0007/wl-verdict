@@ -66,50 +66,57 @@ const SECTION_META: Record<
 > = {
   overview: {
     label: "Overview",
-    title: "Ledger overview.",
-    subtitle: "Live metrics, recent submissions, and moderator activity from Neon.",
+    title: "Ledger overview",
+    subtitle:
+      "Live metrics, recent submissions, and moderator activity across the platform.",
   },
   ideas: {
     label: "Ideas",
-    title: "Idea moderation.",
+    title: "Idea moderation",
     subtitle: "Inspect submissions, feature entries, hide, remove, or restore.",
   },
   featured: {
     label: "Featured Ideas",
-    title: "Featured feed.",
-    subtitle: "Curate published ideas displayed in the public Featured ledger.",
+    title: "Featured feed",
+    subtitle: "Curate published ideas displayed in the public Featured feed.",
   },
   users: {
     label: "Users",
-    title: "User management.",
-    subtitle: "Search registered accounts, inspect activity, suspend or restore access.",
+    title: "User management",
+    subtitle:
+      "Search registered accounts, inspect activity, suspend or restore access.",
   },
   comments: {
     label: "Comments",
-    title: "Comment moderation.",
-    subtitle: "Review discussion threads, filter reported comments, hide or restore.",
+    title: "Comment moderation",
+    subtitle:
+      "Review discussion threads, filter reported comments, hide or restore.",
   },
   reports: {
     label: "Reports",
-    title: "Reports queue.",
-    subtitle: "Triage flagged ideas, comments, and accounts with full context.",
+    title: "Reports queue",
+    subtitle:
+      "Triage flagged ideas, comments, and accounts with full context.",
   },
   logs: {
     label: "Activity Log",
-    title: "Admin activity log.",
-    subtitle: "Append-only ledger of every server-verified administrative action.",
+    title: "Admin activity log",
+    subtitle:
+      "Append-only ledger of every server-verified administrative action.",
   },
   settings: {
     label: "Platform Settings",
-    title: "Platform diagnostics.",
-    subtitle: "Live server environment checks, database inventory, and enforced policies.",
+    title: "Platform diagnostics",
+    subtitle:
+      "Live server environment checks, database inventory, and enforced policies.",
   },
 };
 
 export default function Admin() {
   usePageMeta({
     title: "Administration — W/L",
-    description: "Server-authorized moderation and ledger administration for W/L.",
+    description:
+      "Server-authorized moderation and ledger administration for W/L.",
     path: "/admin",
   });
 
@@ -628,19 +635,22 @@ export default function Admin() {
   if (isLoading || bootstrapping) {
     return (
       <div className="mx-auto w-full max-w-[1240px] px-5 py-12 sm:px-8">
-        <div className="h-2.5 w-32 animate-pulse bg-muted" />
-        <div className="mt-6 h-10 w-64 animate-pulse bg-muted" />
+        <div className="h-3 w-32 rounded bg-[#141414]" />
+        <div className="mt-5 h-9 w-64 rounded bg-[#141414]" />
         <div className="mt-8 grid gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
           <div className="hidden space-y-2 lg:block">
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-9 animate-pulse bg-muted/70" />
+              <div key={i} className="h-9 rounded-[6px] bg-[#080808]" />
             ))}
           </div>
-          <div className="grid grid-cols-2 border border-border sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <div key={idx} className="border-b border-r border-border p-5">
-                <div className="h-2.5 w-20 animate-pulse bg-muted" />
-                <div className="mt-3 h-7 w-14 animate-pulse bg-muted" />
+              <div
+                key={idx}
+                className="rounded-[8px] border border-[#222222] bg-[#080808] p-5"
+              >
+                <div className="h-3 w-20 rounded bg-[#141414]" />
+                <div className="mt-3 h-7 w-14 rounded bg-[#141414]" />
               </div>
             ))}
           </div>
@@ -651,43 +661,47 @@ export default function Admin() {
 
   if (serverDenied || user?.role !== "admin") {
     return (
-      <div className="mx-auto w-full max-w-[1000px] px-5 py-20 sm:px-8">
-        <p className="eyebrow text-foreground/55">Staff only</p>
-        <h1 className="mt-3 flex max-w-xl items-start gap-3 font-display text-[clamp(2.2rem,5vw,3.6rem)] font-extrabold leading-[0.98] tracking-[-0.05em]">
-          <ShieldAlert className="mt-2 size-7 shrink-0 text-lose" />
-          Moderation is restricted.
-        </h1>
-        <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-muted-foreground">
-          {serverDenied ||
-            "This area is restricted to server-verified W/L administrators."}
-        </p>
-        {isAuthenticated && user?._id && (
-          <div className="mt-5 flex max-w-lg flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 py-3 text-[12px] text-muted-foreground">
-            <span>
-              Your Clerk user ID:{" "}
-              <code className="font-mono text-foreground">{user._id}</code>
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(user._id!);
-                toast.success("Clerk user ID copied.");
-              }}
-              className="border border-border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-secondary"
-            >
-              Copy
-            </button>
-          </div>
-        )}
-        <div className="mt-8 flex flex-wrap gap-3">
-          {!isAuthenticated && (
-            <Button asChild className="h-10">
-              <Link to="/auth?returnTo=%2Fadmin">Sign in</Link>
-            </Button>
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8">
+        <div className="max-w-xl rounded-[8px] border border-[#222222] bg-[#080808] p-8 sm:p-10">
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
+            Staff only
+          </p>
+          <h1 className="mt-3 flex items-start gap-3 text-[clamp(1.85rem,4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+            <ShieldAlert className="mt-1 size-6 shrink-0 text-[#e36d6d]" />
+            Moderation is restricted.
+          </h1>
+          <p className="mt-3 text-[14.5px] leading-relaxed text-[#a1a1a1]">
+            {serverDenied ||
+              "This area is restricted to server-verified W/L administrators."}
+          </p>
+          {isAuthenticated && user?._id && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#222222] bg-black px-4 py-3 text-[12.5px] text-[#737373]">
+              <span className="truncate">
+                Your Clerk user ID:{" "}
+                <code className="font-mono text-white">{user._id}</code>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard.writeText(user._id!);
+                  toast.success("Clerk user ID copied.");
+                }}
+                className="shrink-0 rounded-[4px] border border-[#222222] bg-[#080808] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:border-[#383838] hover:bg-[#111111]"
+              >
+                Copy
+              </button>
+            </div>
           )}
-          <Button asChild variant="outline" className="h-10 shadow-none">
-            <Link to="/">Back to the ledger</Link>
-          </Button>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {!isAuthenticated && (
+              <Button asChild size="lg">
+                <Link to="/auth?returnTo=%2Fadmin">Sign in</Link>
+              </Button>
+            )}
+            <Button asChild variant="outline" size="lg">
+              <Link to="/">Back to W/L</Link>
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -750,18 +764,18 @@ export default function Admin() {
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10">
       {/* Contextual Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#181818] pb-4 text-[12px] text-[#737373]">
         <div className="flex items-center gap-2">
-          <Link to="/" className="transition-colors hover:text-foreground">
-            The ledger
+          <Link to="/" className="transition-colors hover:text-white">
+            W/L
           </Link>
           <span aria-hidden="true">/</span>
           <span>Admin</span>
           <span aria-hidden="true">/</span>
-          <span className="text-foreground">{meta.label}</span>
+          <span className="text-white">{meta.label}</span>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="normal-case tracking-normal text-[12px]">
+        <div className="flex items-center gap-3">
+          <span className="text-[12.5px] text-[#a1a1a1]">
             @{user?.username ?? "admin"}
           </span>
           <Button
@@ -770,7 +784,7 @@ export default function Admin() {
             size="sm"
             onClick={() => void refreshActive()}
             disabled={refreshing}
-            className="h-8 gap-1.5 px-3 text-[11px] normal-case tracking-normal shadow-none"
+            className="h-8 gap-1.5 px-3 text-[12px]"
           >
             <RefreshCw
               className={cn("size-3.5", refreshing && "animate-spin")}
@@ -783,7 +797,7 @@ export default function Admin() {
       {/* Mobile / Tablet Navigation */}
       <nav
         aria-label="Admin sections"
-        className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto border-b border-border pb-3 lg:hidden"
+        className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto border-b border-[#181818] pb-3 lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -794,10 +808,10 @@ export default function Admin() {
               type="button"
               onClick={() => setSection(item.id)}
               className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-3 py-2 text-[11.5px] font-medium transition-colors",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-3 py-2 text-[12.5px] font-medium transition-colors",
                 active
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  ? "border-white bg-white text-black"
+                  : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
               )}
             >
               <Icon className="size-3.5" />
@@ -805,12 +819,12 @@ export default function Admin() {
               {item.count !== undefined && (
                 <span
                   className={cn(
-                    "font-mono text-[10.5px] tabular-nums",
+                    "font-mono text-[11px] tabular-nums",
                     active
-                      ? "text-background/80"
+                      ? "text-black/70"
                       : item.alert
-                        ? "text-lose"
-                        : "text-muted-foreground",
+                        ? "text-[#e36d6d]"
+                        : "text-[#737373]",
                   )}
                 >
                   {formatCount(item.count)}
@@ -825,13 +839,13 @@ export default function Admin() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:sticky lg:top-24 lg:block">
-          <div className="border border-border bg-card">
-            <div className="border-b border-border px-4 py-3">
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
+            <div className="border-b border-[#181818] px-4 py-3">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                 Administration
               </p>
             </div>
-            <nav aria-label="Admin sidebar" className="divide-y divide-border/70">
+            <nav aria-label="Admin sidebar" className="divide-y divide-[#181818]">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = section === item.id;
@@ -841,10 +855,10 @@ export default function Admin() {
                     type="button"
                     onClick={() => setSection(item.id)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-[13px] transition-colors",
+                      "flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-[13.5px] transition-colors",
                       active
-                        ? "bg-foreground font-semibold text-background"
-                        : "text-foreground/80 hover:bg-secondary/60 hover:text-foreground",
+                        ? "bg-white font-semibold text-black"
+                        : "text-[#a1a1a1] hover:bg-[#111111] hover:text-white",
                     )}
                   >
                     <span className="flex items-center gap-2.5 truncate">
@@ -854,12 +868,12 @@ export default function Admin() {
                     {item.count !== undefined && (
                       <span
                         className={cn(
-                          "font-mono text-[11px] tabular-nums",
+                          "font-mono text-[11.5px] tabular-nums",
                           active
-                            ? "text-background/85"
+                            ? "text-black/75"
                             : item.alert
-                              ? "font-semibold text-lose"
-                              : "text-muted-foreground",
+                              ? "font-semibold text-[#e36d6d]"
+                              : "text-[#737373]",
                         )}
                       >
                         {formatCount(item.count)}
@@ -874,18 +888,16 @@ export default function Admin() {
 
         {/* Active Section Viewport */}
         <div className="min-w-0">
-          <header className="border-b border-border pb-5">
-            <h1 className="font-display text-[clamp(1.85rem,3.4vw,2.65rem)] font-extrabold leading-[1.02] tracking-[-0.045em]">
+          <header className="border-b border-[#181818] pb-5">
+            <h1 className="text-[clamp(1.75rem,3vw,2.35rem)] font-bold leading-[1.1] tracking-[-0.03em] text-white">
               {meta.title}
             </h1>
-            <p className="mt-1.5 text-[13px] text-muted-foreground">
-              {meta.subtitle}
-            </p>
+            <p className="mt-1.5 text-[14px] text-[#a1a1a1]">{meta.subtitle}</p>
           </header>
 
           {/* ======================== 1. OVERVIEW ======================== */}
           {section === "overview" && (
-            <section className="mt-6 space-y-8">
+            <section className="mt-6 space-y-6">
               {overviewError && (
                 <SectionErrorState
                   message={overviewError}
@@ -894,100 +906,102 @@ export default function Admin() {
               )}
 
               {overviewLoading && !overview ? (
-                <div className="grid grid-cols-2 border border-border sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="border-b border-r border-border p-5">
-                      <div className="h-2.5 w-24 animate-pulse bg-muted" />
-                      <div className="mt-3 h-8 w-16 animate-pulse bg-muted" />
+                    <div
+                      key={i}
+                      className="rounded-[8px] border border-[#222222] bg-[#080808] p-5"
+                    >
+                      <div className="h-3 w-24 rounded bg-[#141414]" />
+                      <div className="mt-3 h-8 w-16 rounded bg-[#141414]" />
                     </div>
                   ))}
                 </div>
               ) : (
                 stats && (
-                  <div className="grid grid-cols-2 border-l border-t border-border bg-card sm:grid-cols-3">
-                    <div className="border-b border-r border-border p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[12px] text-[#737373]">
                         Registered users
                       </p>
-                      <p className="mt-2 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+                      <p className="mt-2 font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                         {formatCount(stats.totalUsers)}
                       </p>
-                      <p className="mt-2 text-[11.5px] tabular-nums text-muted-foreground">
+                      <p className="mt-2.5 text-[12px] tabular-nums text-[#737373]">
                         {formatCount(stats.suspendedUsers)} suspended
                       </p>
                     </div>
 
-                    <div className="border-b border-r border-border p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                        Total ideas
-                      </p>
-                      <p className="mt-2 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[12px] text-[#737373]">Total ideas</p>
+                      <p className="mt-2 font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                         {formatCount(stats.totalIdeas)}
                       </p>
-                      <p className="mt-2 text-[11.5px] tabular-nums text-muted-foreground">
+                      <p className="mt-2.5 text-[12px] tabular-nums text-[#737373]">
                         {formatCount(stats.publishedIdeas)} live ·{" "}
                         {formatCount(stats.hiddenIdeas)} hidden ·{" "}
                         {formatCount(stats.removedIdeas)} removed
                       </p>
                     </div>
 
-                    <div className="border-b border-r border-border p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                        Total votes
-                      </p>
-                      <p className="mt-2 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[12px] text-[#737373]">Total votes</p>
+                      <p className="mt-2 font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                         {formatCount(stats.totalVotes)}
                       </p>
-                      <p className="mt-2 flex items-center gap-2 text-[12px] font-semibold tabular-nums">
-                        <span className="text-win">
+                      <p className="mt-2.5 flex items-center gap-2 font-mono text-[12px] font-medium tabular-nums">
+                        <span className="text-[#4caf78]">
                           {formatCount(stats.wVotes)} W
                         </span>
-                        <span className="text-border">·</span>
-                        <span className="text-lose">
+                        <span className="text-[#383838]">·</span>
+                        <span className="text-[#e36d6d]">
                           {formatCount(stats.lVotes)} L
                         </span>
                       </p>
                     </div>
 
-                    <div className="border-b border-r border-border p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[12px] text-[#737373]">
                         Total comments
                       </p>
-                      <p className="mt-2 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+                      <p className="mt-2 font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                         {formatCount(stats.totalComments)}
                       </p>
-                      <p className="mt-2 text-[11.5px] tabular-nums text-muted-foreground">
+                      <p className="mt-2.5 text-[12px] tabular-nums text-[#737373]">
                         {formatCount(stats.removedComments)} hidden/removed
                       </p>
                     </div>
 
-                    <div className="border-b border-r border-border p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[12px] text-[#737373]">
                         Pending reports
                       </p>
                       <p
                         className={cn(
-                          "mt-2 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums",
-                          stats.pendingReports > 0 && "text-lose",
+                          "mt-2 font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums",
+                          stats.pendingReports > 0
+                            ? "text-[#e36d6d]"
+                            : "text-white",
                         )}
                       >
                         {formatCount(stats.pendingReports)}
                       </p>
-                      <p className="mt-2 text-[11.5px] tabular-nums text-muted-foreground">
+                      <p className="mt-2.5 text-[12px] tabular-nums text-[#737373]">
                         {formatCount(stats.openReports)} open ·{" "}
                         {formatCount(stats.reviewedReports)} reviewed
                       </p>
                     </div>
 
-                    <div className="border-b border-r border-border p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[12px] text-[#737373]">
                         Featured &amp; audit
                       </p>
-                      <p className="mt-2 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-ochre">
+                      <p className="mt-2 font-mono text-[28px] font-semibold leading-none tracking-[-0.03em] text-[#d4a359] tabular-nums">
                         {formatCount(stats.featuredIdeas)}
                       </p>
-                      <p className="mt-2 text-[11.5px] tabular-nums text-muted-foreground">
-                        featured · {formatCount(stats.auditEvents24h)} actions (24h)
+                      <p className="mt-2.5 text-[12px] tabular-nums text-[#737373]">
+                        featured · {formatCount(stats.auditEvents24h)} actions
+                        (24h)
                       </p>
                     </div>
                   </div>
@@ -996,15 +1010,15 @@ export default function Admin() {
 
               {/* Recent Ideas & Recent Activity */}
               <div className="grid gap-6 xl:grid-cols-2">
-                <div className="border border-border bg-card">
-                  <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                    <h2 className="font-display text-[16px] font-bold tracking-[-0.02em]">
+                <div className="overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
+                  <div className="flex items-center justify-between border-b border-[#181818] px-5 py-3.5">
+                    <h2 className="text-[15px] font-semibold text-white">
                       Recent ideas
                     </h2>
                     <button
                       type="button"
                       onClick={() => setSection("ideas")}
-                      className="text-[11px] font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                      className="text-[12px] font-medium text-[#a1a1a1] transition-colors hover:text-white"
                     >
                       Manage all
                     </button>
@@ -1014,33 +1028,38 @@ export default function Admin() {
                       <TableSkeleton rows={4} />
                     </div>
                   ) : !overview || overview.recentIdeas.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
+                    <div className="px-5 py-10 text-center text-[13px] text-[#737373]">
                       No ideas have been submitted yet.
                     </div>
                   ) : (
-                    <ul className="divide-y divide-border">
+                    <ul className="divide-y divide-[#181818]">
                       {overview.recentIdeas.map((idea) => (
                         <li
                           key={idea.id}
-                          className="flex items-start justify-between gap-3 px-4 py-3.5"
+                          className="flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#111111]/60"
                         >
                           <div className="min-w-0">
                             <button
                               type="button"
                               onClick={() => void openIdeaDetail(idea.id)}
-                              className="truncate text-left font-display text-[14.5px] font-semibold hover:underline"
+                              className="truncate text-left text-[14px] font-medium text-white hover:underline"
                             >
                               {idea.title}
                             </button>
-                            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                            <p className="mt-0.5 text-[12px] text-[#737373]">
                               @{idea.author.username} · {idea.category} ·{" "}
                               {relativeTime(toMs(idea.createdAt))}
                             </p>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span className="font-mono text-[11px] tabular-nums">
-                              <span className="text-win">W{idea.wVotes}</span>/
-                              <span className="text-lose">L{idea.lVotes}</span>
+                          <div className="flex shrink-0 items-center gap-2.5">
+                            <span className="font-mono text-[11.5px] tabular-nums">
+                              <span className="text-[#4caf78]">
+                                W{idea.wVotes}
+                              </span>
+                              <span className="text-[#383838]">/</span>
+                              <span className="text-[#e36d6d]">
+                                L{idea.lVotes}
+                              </span>
                             </span>
                             <StatusMark
                               tone={
@@ -1060,15 +1079,15 @@ export default function Admin() {
                   )}
                 </div>
 
-                <div className="border border-border bg-card">
-                  <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                    <h2 className="font-display text-[16px] font-bold tracking-[-0.02em]">
+                <div className="overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
+                  <div className="flex items-center justify-between border-b border-[#181818] px-5 py-3.5">
+                    <h2 className="text-[15px] font-semibold text-white">
                       Recent admin activity
                     </h2>
                     <button
                       type="button"
                       onClick={() => setSection("logs")}
-                      className="text-[11px] font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                      className="text-[12px] font-medium text-[#a1a1a1] transition-colors hover:text-white"
                     >
                       Full log
                     </button>
@@ -1078,21 +1097,21 @@ export default function Admin() {
                       <TableSkeleton rows={4} />
                     </div>
                   ) : !overview || overview.recentActivity.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
+                    <div className="px-5 py-10 text-center text-[13px] text-[#737373]">
                       No administrative actions recorded yet.
                     </div>
                   ) : (
-                    <ul className="divide-y divide-border">
+                    <ul className="divide-y divide-[#181818]">
                       {overview.recentActivity.map((entry) => (
                         <li
                           key={entry.id}
-                          className="flex items-start justify-between gap-3 px-4 py-3.5 text-[12px]"
+                          className="flex items-start justify-between gap-3 px-5 py-3.5 text-[12.5px]"
                         >
                           <div className="min-w-0">
-                            <p className="font-medium text-foreground">
+                            <p className="font-medium text-white">
                               {ACTION_LABELS[entry.action] ?? entry.action}
                             </p>
-                            <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
+                            <p className="mt-0.5 truncate text-[12px] text-[#737373]">
                               {entry.actorUsername
                                 ? `@${entry.actorUsername}`
                                 : entry.actorClerkUserId}{" "}
@@ -1102,7 +1121,7 @@ export default function Admin() {
                               </span>
                             </p>
                           </div>
-                          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                          <span className="shrink-0 font-mono text-[11.5px] tabular-nums text-[#737373]">
                             {relativeTime(toMs(entry.createdAt))}
                           </span>
                         </li>
@@ -1117,7 +1136,7 @@ export default function Admin() {
           {/* ======================== 2. IDEAS ======================== */}
           {section === "ideas" && (
             <section className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(["all", "published", "hidden", "removed"] as const).map(
                     (s) => (
@@ -1129,10 +1148,10 @@ export default function Admin() {
                           setIdeaPage(1);
                         }}
                         className={cn(
-                          "rounded-[2px] border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] transition-colors",
+                          "rounded-[6px] border px-3 py-1.5 text-[12px] font-medium capitalize transition-colors",
                           ideaStatus === s
-                            ? "border-foreground bg-foreground text-background"
-                            : "border-border bg-card text-muted-foreground hover:text-foreground",
+                            ? "border-white bg-white text-black"
+                            : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
                         )}
                       >
                         {s}
@@ -1141,7 +1160,7 @@ export default function Admin() {
                   )}
                 </div>
                 <div className="relative w-full sm:w-64">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#737373]" />
                   <Input
                     value={ideaSearch}
                     onChange={(e) => {
@@ -1149,7 +1168,7 @@ export default function Admin() {
                       setIdeaPage(1);
                     }}
                     placeholder="Search title, category, @user…"
-                    className="h-9 border-border bg-card pl-8 text-[12px]"
+                    className="h-9 pl-8 text-[13px]"
                   />
                 </div>
               </div>
@@ -1170,25 +1189,25 @@ export default function Admin() {
                 />
               ) : (
                 <>
-                  <div className="overflow-x-auto border-b border-border">
+                  <div className="overflow-x-auto rounded-[8px] border border-[#222222] bg-[#080808]">
                     <table className="w-full min-w-[760px] text-left">
                       <thead>
-                        <tr className="border-b border-border text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                          <th className="py-3 pr-4">Idea</th>
-                          <th className="py-3 pr-4">Author</th>
-                          <th className="py-3 pr-4">Status</th>
-                          <th className="py-3 pr-4">Verdict</th>
-                          <th className="py-3 text-right">Actions</th>
+                        <tr className="border-b border-[#181818] text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]">
+                          <th className="px-4 py-3">Idea</th>
+                          <th className="px-4 py-3">Author</th>
+                          <th className="px-4 py-3">Status</th>
+                          <th className="px-4 py-3">Verdict</th>
+                          <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
+                      <tbody className="divide-y divide-[#181818]">
                         {ideas.map((idea) => (
                           <tr
                             key={idea.id}
-                            className="align-top hover:bg-card/60"
+                            className="align-top transition-colors hover:bg-[#111111]/60"
                           >
-                            <td className="py-3.5 pr-4">
-                              <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-muted-foreground">
+                            <td className="px-4 py-3.5">
+                              <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#737373]">
                                 <span>{idea.category}</span>
                                 <span>·</span>
                                 <span className="tabular-nums">
@@ -1201,28 +1220,28 @@ export default function Admin() {
                               <button
                                 type="button"
                                 onClick={() => void openIdeaDetail(idea.id)}
-                                className="mt-1 text-left font-display text-[15px] font-semibold tracking-[-0.02em] hover:underline"
+                                className="mt-1 text-left text-[14.5px] font-semibold text-white hover:underline"
                               >
                                 {idea.title}
                               </button>
                             </td>
-                            <td className="py-3.5 pr-4 text-[12px]">
+                            <td className="px-4 py-3.5 text-[12.5px]">
                               <button
                                 type="button"
                                 onClick={() =>
                                   void openUserDetail(idea.author.clerkUserId)
                                 }
-                                className="font-medium hover:underline"
+                                className="font-medium text-[#e5e5e5] hover:text-white hover:underline"
                               >
                                 @{idea.author.username}
                               </button>
                               {idea.author.status === "suspended" && (
-                                <div className="mt-1">
+                                <div className="mt-1.5">
                                   <StatusMark tone="lose">Suspended</StatusMark>
                                 </div>
                               )}
                             </td>
-                            <td className="py-3.5 pr-4">
+                            <td className="px-4 py-3.5">
                               <StatusMark
                                 tone={
                                   idea.status === "published"
@@ -1235,24 +1254,24 @@ export default function Admin() {
                                 {idea.status}
                               </StatusMark>
                             </td>
-                            <td className="py-3.5 pr-4 text-[11.5px] tabular-nums">
-                              <span className="font-semibold text-win">
+                            <td className="px-4 py-3.5 font-mono text-[12px] tabular-nums">
+                              <span className="font-medium text-[#4caf78]">
                                 W {formatCount(idea.wVotes)}
                               </span>
-                              <span className="mx-1 text-border">/</span>
-                              <span className="font-semibold text-lose">
+                              <span className="mx-1 text-[#383838]">/</span>
+                              <span className="font-medium text-[#e36d6d]">
                                 L {formatCount(idea.lVotes)}
                               </span>
-                              <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                              <p className="mt-0.5 font-sans text-[11.5px] text-[#737373]">
                                 {formatCount(idea.commentCount)} comments
                               </p>
                             </td>
-                            <td className="py-3.5 text-right">
+                            <td className="px-4 py-3.5 text-right">
                               <div className="inline-flex flex-wrap justify-end gap-1.5">
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="h-8 px-2.5 text-[10.5px] shadow-none"
+                                  className="h-8 px-2.5 text-[11.5px]"
                                   onClick={() => void openIdeaDetail(idea.id)}
                                 >
                                   Details
@@ -1260,14 +1279,12 @@ export default function Admin() {
 
                                 {idea.status === "published" && (
                                   <Button
-                                    variant={
-                                      idea.featured ? "secondary" : "outline"
-                                    }
+                                    variant="outline"
                                     size="sm"
                                     className={cn(
-                                      "h-8 gap-1 px-2.5 text-[10.5px] shadow-none",
+                                      "h-8 gap-1 px-2.5 text-[11.5px]",
                                       idea.featured &&
-                                        "border border-ochre/40 text-ochre",
+                                        "border-[#d4a359]/40 bg-[#261e12] text-[#d4a359] hover:bg-[#332818]",
                                     )}
                                     disabled={busyKey === `feat:${idea.id}`}
                                     onClick={() =>
@@ -1299,7 +1316,7 @@ export default function Admin() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 gap-1 px-2.5 text-[10.5px] shadow-none"
+                                    className="h-8 gap-1 px-2.5 text-[11.5px]"
                                     disabled={busyKey === `idea-st:${idea.id}`}
                                     onClick={() =>
                                       void runAction(
@@ -1342,7 +1359,7 @@ export default function Admin() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 gap-1 px-2.5 text-[10.5px] text-lose shadow-none hover:text-lose"
+                                    className="h-8 gap-1 border-[#e36d6d]/35 px-2.5 text-[11.5px] text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]"
                                     disabled={busyKey === `idea-st:${idea.id}`}
                                     onClick={() => setConfirmRemoveIdea(idea)}
                                   >
@@ -1353,7 +1370,7 @@ export default function Admin() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 gap-1 px-2.5 text-[10.5px] shadow-none"
+                                    className="h-8 gap-1 px-2.5 text-[11.5px]"
                                     disabled={busyKey === `idea-st:${idea.id}`}
                                     onClick={() =>
                                       void runAction(
@@ -1403,19 +1420,19 @@ export default function Admin() {
               )}
 
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                   <div>
-                    <h2 className="font-display text-[17px] font-bold">
+                    <h2 className="text-[16px] font-semibold text-white">
                       Currently featured ({formatCount(featuredIdeas.length)})
                     </h2>
-                    <p className="text-[12px] text-muted-foreground">
-                      Shown in the public Featured feed. Only published ideas can
-                      be featured, and each idea ID appears at most once.
+                    <p className="text-[12.5px] text-[#a1a1a1]">
+                      Shown in the public Featured feed. Only published ideas
+                      can be featured, and each idea ID appears at most once.
                     </p>
                   </div>
                   <Link
                     to="/featured"
-                    className="inline-flex items-center gap-1 text-[11.5px] font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                    className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#a1a1a1] transition-colors hover:text-white"
                   >
                     View public Featured feed
                     <ArrowUpRight className="size-3.5" />
@@ -1430,14 +1447,14 @@ export default function Admin() {
                     description="Select any published idea below to highlight it on the public Featured feed."
                   />
                 ) : (
-                  <ul className="divide-y divide-border border-b border-border">
+                  <ul className="divide-y divide-[#181818] overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
                     {featuredIdeas.map((idea) => (
                       <li
                         key={idea.id}
-                        className="flex flex-wrap items-center justify-between gap-4 py-4"
+                        className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#737373]">
                             <StatusMark tone="ochre">Featured</StatusMark>
                             <span>{idea.category}</span>
                             <span>·</span>
@@ -1454,20 +1471,25 @@ export default function Admin() {
                           <button
                             type="button"
                             onClick={() => void openIdeaDetail(idea.id)}
-                            className="mt-1 text-left font-display text-[16px] font-semibold hover:underline"
+                            className="mt-1.5 text-left text-[15px] font-semibold text-white hover:underline"
                           >
                             {idea.title}
                           </button>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="font-mono text-[11.5px] tabular-nums">
-                            <span className="text-win">W {idea.wVotes}</span> /{" "}
-                            <span className="text-lose">L {idea.lVotes}</span>
+                          <span className="font-mono text-[12px] tabular-nums">
+                            <span className="text-[#4caf78]">
+                              W {idea.wVotes}
+                            </span>{" "}
+                            <span className="text-[#383838]">/</span>{" "}
+                            <span className="text-[#e36d6d]">
+                              L {idea.lVotes}
+                            </span>
                           </span>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 gap-1 px-2.5 text-[10.5px] shadow-none"
+                            className="h-8 gap-1 px-2.5 text-[11.5px]"
                             disabled={busyKey === `feat:${idea.id}`}
                             onClick={() =>
                               void runAction(
@@ -1495,22 +1517,22 @@ export default function Admin() {
               </div>
 
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
                   <div>
-                    <h2 className="font-display text-[17px] font-bold">
+                    <h2 className="text-[16px] font-semibold text-white">
                       Add published idea to Featured
                     </h2>
-                    <p className="text-[12px] text-muted-foreground">
+                    <p className="text-[12.5px] text-[#a1a1a1]">
                       Lists published ideas that are not currently featured.
                     </p>
                   </div>
                   <div className="relative w-full sm:w-64">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#737373]" />
                     <Input
                       value={featuredSearch}
                       onChange={(e) => setFeaturedSearch(e.target.value)}
                       placeholder="Search published ideas…"
-                      className="h-9 border-border bg-card pl-8 text-[12px]"
+                      className="h-9 pl-8 text-[13px]"
                     />
                   </div>
                 </div>
@@ -1521,21 +1543,21 @@ export default function Admin() {
                     description="All matching published ideas are already featured or none exist yet."
                   />
                 ) : (
-                  <ul className="divide-y divide-border border-b border-border">
+                  <ul className="divide-y divide-[#181818] overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
                     {featuredCandidates.map((idea) => (
                       <li
                         key={idea.id}
-                        className="flex flex-wrap items-center justify-between gap-4 py-3.5"
+                        className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5"
                       >
                         <div className="min-w-0 flex-1">
                           <button
                             type="button"
                             onClick={() => void openIdeaDetail(idea.id)}
-                            className="text-left font-display text-[14.5px] font-semibold hover:underline"
+                            className="text-left text-[14.5px] font-semibold text-white hover:underline"
                           >
                             {idea.title}
                           </button>
-                          <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                          <p className="mt-0.5 text-[12px] text-[#737373]">
                             {idea.category} · @{idea.author.username} · W{" "}
                             {idea.wVotes} / L {idea.lVotes}
                           </p>
@@ -1543,17 +1565,20 @@ export default function Admin() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 gap-1 px-3 text-[10.5px] shadow-none"
+                          className="h-8 gap-1 px-3 text-[11.5px]"
                           disabled={busyKey === `feat:${idea.id}`}
                           onClick={() =>
                             void runAction(
                               `feat:${idea.id}`,
                               () =>
-                                apiJson(`/api/admin/ideas/${idea.id}/featured`, {
-                                  method: "PATCH",
-                                  getToken,
-                                  body: { featured: true },
-                                }),
+                                apiJson(
+                                  `/api/admin/ideas/${idea.id}/featured`,
+                                  {
+                                    method: "PATCH",
+                                    getToken,
+                                    body: { featured: true },
+                                  },
+                                ),
                               "Added to Featured.",
                             )
                           }
@@ -1572,7 +1597,7 @@ export default function Admin() {
           {/* ======================== 4. USERS ======================== */}
           {section === "users" && (
             <section className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(["all", "active", "suspended"] as const).map((s) => (
                     <button
@@ -1583,10 +1608,10 @@ export default function Admin() {
                         setUserPage(1);
                       }}
                       className={cn(
-                        "rounded-[2px] border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] transition-colors",
+                        "rounded-[6px] border px-3 py-1.5 text-[12px] font-medium capitalize transition-colors",
                         userStatus === s
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                          ? "border-white bg-white text-black"
+                          : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
                       )}
                     >
                       {s}
@@ -1594,7 +1619,7 @@ export default function Admin() {
                   ))}
                 </div>
                 <div className="relative w-full sm:w-72">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#737373]" />
                   <Input
                     value={userSearch}
                     onChange={(e) => {
@@ -1602,7 +1627,7 @@ export default function Admin() {
                       setUserPage(1);
                     }}
                     placeholder="Search @username, email, Clerk ID…"
-                    className="h-9 border-border bg-card pl-8 text-[12px]"
+                    className="h-9 pl-8 text-[13px]"
                   />
                 </div>
               </div>
@@ -1623,44 +1648,44 @@ export default function Admin() {
                 />
               ) : (
                 <>
-                  <div className="overflow-x-auto border-b border-border">
+                  <div className="overflow-x-auto rounded-[8px] border border-[#222222] bg-[#080808]">
                     <table className="w-full min-w-[780px] text-left">
                       <thead>
-                        <tr className="border-b border-border text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                          <th className="py-3 pr-4">Account</th>
-                          <th className="py-3 pr-4">Role &amp; status</th>
-                          <th className="py-3 pr-4">Activity</th>
-                          <th className="py-3 pr-4">Joined</th>
-                          <th className="py-3 text-right">Actions</th>
+                        <tr className="border-b border-[#181818] text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]">
+                          <th className="px-4 py-3">Account</th>
+                          <th className="px-4 py-3">Role &amp; status</th>
+                          <th className="px-4 py-3">Activity</th>
+                          <th className="px-4 py-3">Joined</th>
+                          <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
+                      <tbody className="divide-y divide-[#181818]">
                         {users.map((account) => {
                           const isSelf = account.clerkUserId === user?._id;
                           return (
                             <tr
                               key={account.clerkUserId}
-                              className="align-top hover:bg-card/60"
+                              className="align-top transition-colors hover:bg-[#111111]/60"
                             >
-                              <td className="py-3.5 pr-4">
+                              <td className="px-4 py-3.5">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     void openUserDetail(account.clerkUserId)
                                   }
-                                  className="text-left font-display text-[14.5px] font-semibold hover:underline"
+                                  className="text-left text-[14.5px] font-semibold text-white hover:underline"
                                 >
                                   {account.displayName}
                                 </button>
-                                <p className="text-[11.5px] text-muted-foreground">
+                                <p className="text-[12px] text-[#a1a1a1]">
                                   @{account.username}
                                   {account.email ? ` · ${account.email}` : ""}
                                 </p>
-                                <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground/80">
+                                <p className="mt-0.5 font-mono text-[11px] text-[#737373]">
                                   {account.clerkUserId}
                                 </p>
                               </td>
-                              <td className="py-3.5 pr-4">
+                              <td className="px-4 py-3.5">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <StatusMark
                                     tone={
@@ -1682,33 +1707,33 @@ export default function Admin() {
                                   </StatusMark>
                                 </div>
                                 {account.suspendedReason && (
-                                  <p className="mt-1.5 max-w-[14rem] text-[11px] text-lose">
+                                  <p className="mt-1.5 max-w-[14rem] text-[11.5px] text-[#e36d6d]">
                                     {account.suspendedReason}
                                   </p>
                                 )}
                               </td>
-                              <td className="py-3.5 pr-4 text-[11.5px] tabular-nums text-muted-foreground">
+                              <td className="px-4 py-3.5 text-[12px] tabular-nums text-[#a1a1a1]">
                                 <span>
                                   {formatCount(account.ideasCount)} ideas
                                 </span>
-                                <span className="mx-1.5">·</span>
+                                <span className="mx-1.5 text-[#383838]">·</span>
                                 <span>
                                   {formatCount(account.votesCount)} votes
                                 </span>
-                                <span className="mx-1.5">·</span>
+                                <span className="mx-1.5 text-[#383838]">·</span>
                                 <span>
                                   {formatCount(account.commentsCount)} comments
                                 </span>
                               </td>
-                              <td className="py-3.5 pr-4 text-[11.5px] tabular-nums text-muted-foreground">
+                              <td className="px-4 py-3.5 text-[12px] tabular-nums text-[#737373]">
                                 {formatDate(toMs(account.createdAt))}
                               </td>
-                              <td className="py-3.5 text-right">
+                              <td className="px-4 py-3.5 text-right">
                                 <div className="inline-flex flex-wrap justify-end gap-1.5">
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 px-2.5 text-[10.5px] shadow-none"
+                                    className="h-8 px-2.5 text-[11.5px]"
                                     onClick={() =>
                                       void openUserDetail(account.clerkUserId)
                                     }
@@ -1716,14 +1741,14 @@ export default function Admin() {
                                     Profile
                                   </Button>
                                   {isSelf ? (
-                                    <span className="self-center px-1.5 text-[10.5px] text-muted-foreground">
+                                    <span className="self-center px-1.5 text-[11.5px] text-[#737373]">
                                       You
                                     </span>
                                   ) : account.status === "active" ? (
                                     <Button
                                       variant="outline"
                                       size="sm"
-                                      className="h-8 gap-1 px-2.5 text-[10.5px] text-lose shadow-none hover:text-lose"
+                                      className="h-8 gap-1 border-[#e36d6d]/35 px-2.5 text-[11.5px] text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]"
                                       disabled={
                                         busyKey === `usr:${account.clerkUserId}`
                                       }
@@ -1742,7 +1767,7 @@ export default function Admin() {
                                     <Button
                                       variant="outline"
                                       size="sm"
-                                      className="h-8 gap-1 px-2.5 text-[10.5px] text-win shadow-none hover:text-win"
+                                      className="h-8 gap-1 border-[#4caf78]/35 px-2.5 text-[11.5px] text-[#4caf78] hover:bg-[#102219] hover:text-[#4caf78]"
                                       disabled={
                                         busyKey === `usr:${account.clerkUserId}`
                                       }
@@ -1787,7 +1812,7 @@ export default function Admin() {
           {/* ======================== 5. COMMENTS ======================== */}
           {section === "comments" && (
             <section className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
@@ -1804,10 +1829,10 @@ export default function Admin() {
                         setCommentPage(1);
                       }}
                       className={cn(
-                        "rounded-[2px] border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] transition-colors",
+                        "rounded-[6px] border px-3 py-1.5 text-[12px] font-medium transition-colors",
                         commentStatus === s.value
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                          ? "border-white bg-white text-black"
+                          : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
                       )}
                     >
                       {s.label}
@@ -1821,17 +1846,17 @@ export default function Admin() {
                       setCommentPage(1);
                     }}
                     className={cn(
-                      "rounded-[2px] border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] transition-colors",
+                      "rounded-[6px] border px-3 py-1.5 text-[12px] font-medium transition-colors",
                       commentReportedOnly
-                        ? "border-lose bg-lose text-white"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground",
+                        ? "border-[#e36d6d]/50 bg-[#261515] text-[#e36d6d]"
+                        : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
                     )}
                   >
                     Reported only
                   </button>
                 </div>
                 <div className="relative w-full sm:w-64">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#737373]" />
                   <Input
                     value={commentSearch}
                     onChange={(e) => {
@@ -1839,7 +1864,7 @@ export default function Admin() {
                       setCommentPage(1);
                     }}
                     placeholder="Search comment, @user, idea…"
-                    className="h-9 border-border bg-card pl-8 text-[12px]"
+                    className="h-9 pl-8 text-[13px]"
                   />
                 </div>
               </div>
@@ -1860,12 +1885,12 @@ export default function Admin() {
                 />
               ) : (
                 <>
-                  <ul className="divide-y divide-border border-b border-border">
+                  <ul className="divide-y divide-[#181818] overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
                     {comments.map((comment) => (
-                      <li key={comment.id} className="py-4">
+                      <li key={comment.id} className="px-5 py-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                            <div className="flex flex-wrap items-center gap-2 text-[12px]">
                               <StatusMark
                                 tone={
                                   comment.status === "published"
@@ -1890,24 +1915,24 @@ export default function Admin() {
                                     comment.author.clerkUserId,
                                   )
                                 }
-                                className="font-semibold hover:underline"
+                                className="font-semibold text-white hover:underline"
                               >
                                 @{comment.author.username}
                               </button>
                               {comment.author.status === "suspended" && (
                                 <StatusMark tone="lose">Suspended</StatusMark>
                               )}
-                              <span className="text-muted-foreground">
+                              <span className="text-[#737373]">
                                 · {relativeTime(toMs(comment.createdAt))} on{" "}
                                 <Link
                                   to={`/idea/${comment.ideaSlug}#discussion`}
-                                  className="text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground"
+                                  className="text-[#e5e5e5] underline decoration-[#383838] underline-offset-2 hover:text-white hover:decoration-white"
                                 >
                                   {comment.ideaTitle}
                                 </Link>
                               </span>
                             </div>
-                            <p className="mt-2 max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-foreground/90">
+                            <p className="mt-2 max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#e5e5e5]">
                               {comment.content}
                             </p>
                           </div>
@@ -1917,7 +1942,7 @@ export default function Admin() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1.5 px-2.5 text-[10.5px] text-lose shadow-none hover:text-lose"
+                                className="h-8 gap-1.5 border-[#e36d6d]/35 px-2.5 text-[11.5px] text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]"
                                 disabled={busyKey === `cmt:${comment.id}`}
                                 onClick={() => setConfirmRemoveComment(comment)}
                               >
@@ -1928,7 +1953,7 @@ export default function Admin() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1.5 px-2.5 text-[10.5px] shadow-none"
+                                className="h-8 gap-1.5 px-2.5 text-[11.5px]"
                                 disabled={busyKey === `cmt:${comment.id}`}
                                 onClick={() =>
                                   void runAction(
@@ -1968,7 +1993,7 @@ export default function Admin() {
           {/* ======================== 6. REPORTS ======================== */}
           {section === "reports" && (
             <section className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
@@ -1988,10 +2013,10 @@ export default function Admin() {
                         setReportPage(1);
                       }}
                       className={cn(
-                        "rounded-[2px] border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] transition-colors",
+                        "rounded-[6px] border px-3 py-1.5 text-[12px] font-medium capitalize transition-colors",
                         reportStatus === s
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                          ? "border-white bg-white text-black"
+                          : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
                       )}
                     >
                       {s}
@@ -2009,10 +2034,10 @@ export default function Admin() {
                         setReportPage(1);
                       }}
                       className={cn(
-                        "rounded-[2px] border px-2.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] transition-colors",
+                        "rounded-[6px] border px-2.5 py-1.5 text-[12px] font-medium capitalize transition-colors",
                         reportTargetType === t
-                          ? "border-foreground/50 bg-secondary text-foreground"
-                          : "border-border text-muted-foreground hover:text-foreground",
+                          ? "border-[#383838] bg-[#181818] text-white"
+                          : "border-[#222222] bg-black text-[#737373] hover:text-white",
                       )}
                     >
                       {t === "all" ? "All targets" : `${t}s`}
@@ -2037,12 +2062,12 @@ export default function Admin() {
                 />
               ) : (
                 <>
-                  <ul className="divide-y divide-border border-b border-border">
+                  <ul className="divide-y divide-[#181818] overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
                     {reports.map((report) => (
-                      <li key={report.id} className="py-5">
+                      <li key={report.id} className="px-5 py-5">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
+                            <div className="flex flex-wrap items-center gap-2 text-[12px]">
                               <StatusMark
                                 tone={
                                   report.status === "open"
@@ -2059,10 +2084,10 @@ export default function Admin() {
                               <StatusMark tone="neutral">
                                 {report.targetType}
                               </StatusMark>
-                              <span className="font-semibold text-foreground">
+                              <span className="font-semibold text-white">
                                 {REASON_LABELS[report.reason] ?? report.reason}
                               </span>
-                              <span className="text-muted-foreground">
+                              <span className="text-[#737373]">
                                 · {relativeTime(toMs(report.createdAt))} ·
                                 reported by @{report.reporter.username}
                               </span>
@@ -2074,13 +2099,13 @@ export default function Admin() {
                                   {report.target.href ? (
                                     <Link
                                       to={report.target.href}
-                                      className="inline-flex items-center gap-1 font-display text-[15.5px] font-semibold tracking-[-0.02em] hover:underline"
+                                      className="inline-flex items-center gap-1 text-[15px] font-semibold text-white hover:underline"
                                     >
                                       {report.target.label}
                                       <ArrowUpRight className="size-3.5" />
                                     </Link>
                                   ) : (
-                                    <span className="font-display text-[15.5px] font-semibold">
+                                    <span className="text-[15px] font-semibold text-white">
                                       {report.target.label}
                                     </span>
                                   )}
@@ -2099,20 +2124,20 @@ export default function Admin() {
                                   </StatusMark>
                                 </div>
                                 {report.target.excerpt && (
-                                  <p className="mt-1 line-clamp-2 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
+                                  <p className="mt-1 line-clamp-2 max-w-2xl text-[13px] leading-relaxed text-[#a1a1a1]">
                                     {report.target.excerpt}
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="mt-2 text-[12px] text-muted-foreground">
+                              <p className="mt-2 text-[12.5px] text-[#737373]">
                                 Target record ({report.targetId}) is no longer
                                 present.
                               </p>
                             )}
 
                             {report.details && (
-                              <p className="mt-2.5 max-w-2xl border border-border bg-card px-3 py-2 text-[12px] text-foreground/85">
+                              <p className="mt-2.5 max-w-2xl rounded-[6px] border border-[#222222] bg-black px-3.5 py-2.5 text-[12.5px] text-[#e5e5e5]">
                                 Reporter note: {report.details}
                               </p>
                             )}
@@ -2125,7 +2150,7 @@ export default function Admin() {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="h-8 gap-1 px-2.5 text-[10.5px] shadow-none"
+                                  className="h-8 gap-1 px-2.5 text-[11.5px]"
                                   disabled={
                                     busyKey === `idea:${report.target.id}`
                                   }
@@ -2165,9 +2190,9 @@ export default function Admin() {
                                   variant="outline"
                                   size="sm"
                                   className={cn(
-                                    "h-8 gap-1 px-2.5 text-[10.5px] shadow-none",
+                                    "h-8 gap-1 px-2.5 text-[11.5px]",
                                     report.target.status === "published" &&
-                                      "text-lose hover:text-lose",
+                                      "border-[#e36d6d]/35 text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]",
                                   )}
                                   disabled={
                                     busyKey === `comment:${report.target.id}`
@@ -2209,9 +2234,9 @@ export default function Admin() {
                                   variant="outline"
                                   size="sm"
                                   className={cn(
-                                    "h-8 gap-1 px-2.5 text-[10.5px] shadow-none",
+                                    "h-8 gap-1 px-2.5 text-[11.5px]",
                                     report.target.status === "active" &&
-                                      "text-lose hover:text-lose",
+                                      "border-[#e36d6d]/35 text-[#e36d6d] hover:bg-[#261515] hover:text-[#e36d6d]",
                                   )}
                                   disabled={
                                     busyKey === `user:${report.target.id}`
@@ -2250,7 +2275,7 @@ export default function Admin() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 px-2.5 text-[10.5px] shadow-none"
+                                className="h-8 px-2.5 text-[11.5px]"
                                 disabled={busyKey === `report:${report.id}`}
                                 onClick={() =>
                                   void runAction(
@@ -2277,7 +2302,7 @@ export default function Admin() {
                               <>
                                 <Button
                                   size="sm"
-                                  className="h-8 gap-1 px-3 text-[10.5px] shadow-none"
+                                  className="h-8 gap-1 px-3 text-[11.5px]"
                                   disabled={busyKey === `report:${report.id}`}
                                   onClick={() =>
                                     void runAction(
@@ -2301,7 +2326,7 @@ export default function Admin() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-8 px-2.5 text-[10.5px] text-muted-foreground shadow-none"
+                                  className="h-8 px-2.5 text-[11.5px] text-[#737373] hover:text-white"
                                   disabled={busyKey === `report:${report.id}`}
                                   onClick={() =>
                                     void runAction(
@@ -2341,7 +2366,7 @@ export default function Admin() {
           {/* ======================== 7. ACTIVITY LOG ======================== */}
           {section === "logs" && (
             <section className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {[
                     { value: "all", label: "All actions" },
@@ -2363,10 +2388,10 @@ export default function Admin() {
                         setLogPage(1);
                       }}
                       className={cn(
-                        "rounded-[2px] border px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors",
+                        "rounded-[6px] border px-2.5 py-1.5 text-[11.5px] font-medium transition-colors",
                         logAction === opt.value
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                          ? "border-white bg-white text-black"
+                          : "border-[#222222] bg-[#080808] text-[#a1a1a1] hover:border-[#383838] hover:text-white",
                       )}
                     >
                       {opt.label}
@@ -2374,7 +2399,7 @@ export default function Admin() {
                   ))}
                 </div>
                 <div className="relative w-full sm:w-64">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#737373]" />
                   <Input
                     value={logSearch}
                     onChange={(e) => {
@@ -2382,7 +2407,7 @@ export default function Admin() {
                       setLogPage(1);
                     }}
                     placeholder="Search actor, target, metadata…"
-                    className="h-9 border-border bg-card pl-8 text-[12px]"
+                    className="h-9 pl-8 text-[13px]"
                   />
                 </div>
               </div>
@@ -2403,18 +2428,18 @@ export default function Admin() {
                 />
               ) : (
                 <>
-                  <div className="overflow-x-auto border-b border-border">
+                  <div className="overflow-x-auto rounded-[8px] border border-[#222222] bg-[#080808]">
                     <table className="w-full min-w-[740px] text-left">
                       <thead>
-                        <tr className="border-b border-border text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                          <th className="py-3 pr-4">Timestamp</th>
-                          <th className="py-3 pr-4">Administrator</th>
-                          <th className="py-3 pr-4">Action</th>
-                          <th className="py-3 pr-4">Target</th>
-                          <th className="py-3">Details</th>
+                        <tr className="border-b border-[#181818] text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]">
+                          <th className="px-4 py-3">Timestamp</th>
+                          <th className="px-4 py-3">Administrator</th>
+                          <th className="px-4 py-3">Action</th>
+                          <th className="px-4 py-3">Target</th>
+                          <th className="px-4 py-3">Details</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border text-[12px]">
+                      <tbody className="divide-y divide-[#181818] text-[12.5px]">
                         {logs.map((entry) => {
                           const reason =
                             typeof entry.metadata?.reason === "string"
@@ -2431,27 +2456,27 @@ export default function Admin() {
                           return (
                             <tr
                               key={entry.id}
-                              className="align-top hover:bg-card/60"
+                              className="align-top transition-colors hover:bg-[#111111]/60"
                             >
-                              <td className="whitespace-nowrap py-3.5 pr-4 tabular-nums text-muted-foreground">
-                                <span className="block text-foreground">
+                              <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-[#737373]">
+                                <span className="block text-white">
                                   {relativeTime(toMs(entry.createdAt))}
                                 </span>
-                                <span className="text-[10.5px]">
+                                <span className="text-[11px]">
                                   {formatDate(toMs(entry.createdAt))}
                                 </span>
                               </td>
-                              <td className="py-3.5 pr-4">
-                                <span className="font-medium">
+                              <td className="px-4 py-3.5">
+                                <span className="font-medium text-white">
                                   {entry.actorUsername
                                     ? `@${entry.actorUsername}`
                                     : entry.actorClerkUserId}
                                 </span>
-                                <span className="block font-mono text-[10.5px] text-muted-foreground">
+                                <span className="block font-mono text-[11px] text-[#737373]">
                                   {entry.actorClerkUserId}
                                 </span>
                               </td>
-                              <td className="py-3.5 pr-4">
+                              <td className="px-4 py-3.5">
                                 <StatusMark
                                   tone={
                                     entry.action.includes("remove") ||
@@ -2469,18 +2494,16 @@ export default function Admin() {
                                   {ACTION_LABELS[entry.action] ?? entry.action}
                                 </StatusMark>
                               </td>
-                              <td className="py-3.5 pr-4 font-mono text-[11px] text-muted-foreground">
+                              <td className="px-4 py-3.5 font-mono text-[11.5px] text-[#a1a1a1]">
                                 {entry.targetType}:{entry.targetId.slice(0, 14)}
                                 {entry.targetId.length > 14 ? "…" : ""}
                               </td>
-                              <td className="py-3.5 text-muted-foreground">
+                              <td className="px-4 py-3.5 text-[#a1a1a1]">
                                 {title && (
-                                  <span className="text-foreground">
-                                    {title}
-                                  </span>
+                                  <span className="text-white">{title}</span>
                                 )}
                                 {reason && (
-                                  <span className="block text-[11.5px]">
+                                  <span className="block text-[12px]">
                                     Reason: {reason}
                                   </span>
                                 )}
@@ -2503,7 +2526,7 @@ export default function Admin() {
 
           {/* ======================== 8. PLATFORM SETTINGS ======================== */}
           {section === "settings" && (
-            <section className="mt-6 space-y-8">
+            <section className="mt-6 space-y-6">
               {settingsError && (
                 <SectionErrorState
                   message={settingsError}
@@ -2516,13 +2539,13 @@ export default function Admin() {
               ) : platformSettings ? (
                 <>
                   <div className="grid gap-6 md:grid-cols-2">
-                    <div className="border border-border bg-card p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                         Authentication &amp; access guardrails
                       </p>
-                      <dl className="mt-4 divide-y divide-border text-[13px]">
+                      <dl className="mt-4 divide-y divide-[#181818] text-[13px]">
                         <div className="flex items-center justify-between py-2.5">
-                          <dt className="text-muted-foreground">
+                          <dt className="text-[#a1a1a1]">
                             Server Clerk JWT verification
                           </dt>
                           <dd>
@@ -2542,11 +2565,11 @@ export default function Admin() {
                           </dd>
                         </div>
                         <div className="flex items-center justify-between py-2.5">
-                          <dt className="text-muted-foreground">
+                          <dt className="text-[#a1a1a1]">
                             ADMIN_CLERK_USER_ID allowlist
                           </dt>
                           <dd className="flex items-center gap-2">
-                            <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                            <span className="font-mono text-[12px] tabular-nums text-[#737373]">
                               {platformSettings.environment.adminAllowlistCount}{" "}
                               ID
                               {platformSettings.environment
@@ -2570,7 +2593,7 @@ export default function Admin() {
                           </dd>
                         </div>
                         <div className="flex items-center justify-between py-2.5">
-                          <dt className="text-muted-foreground">
+                          <dt className="text-[#a1a1a1]">
                             Neon PostgreSQL connection
                           </dt>
                           <dd>
@@ -2588,38 +2611,38 @@ export default function Admin() {
                           </dd>
                         </div>
                         <div className="flex items-center justify-between py-2.5">
-                          <dt className="text-muted-foreground">Runtime mode</dt>
-                          <dd className="font-mono text-[12px]">
+                          <dt className="text-[#a1a1a1]">Runtime mode</dt>
+                          <dd className="font-mono text-[12px] text-white">
                             {platformSettings.environment.nodeEnv}
                           </dd>
                         </div>
                       </dl>
                     </div>
 
-                    <div className="border border-border bg-card p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-5">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                         Enforced server policies
                       </p>
-                      <dl className="mt-4 divide-y divide-border text-[13px]">
+                      <dl className="mt-4 divide-y divide-[#181818] text-[13px]">
                         <div className="flex items-center justify-between gap-4 py-2.5">
-                          <dt className="text-muted-foreground">Audit logging</dt>
-                          <dd className="text-right font-medium">
+                          <dt className="text-[#a1a1a1]">Audit logging</dt>
+                          <dd className="text-right font-medium text-white">
                             {platformSettings.policies.auditLogMode}
                           </dd>
                         </div>
                         <div className="flex items-center justify-between gap-4 py-2.5">
-                          <dt className="text-muted-foreground">
+                          <dt className="text-[#a1a1a1]">
                             Moderation deletion
                           </dt>
-                          <dd className="text-right font-medium">
+                          <dd className="text-right font-medium text-white">
                             {platformSettings.policies.deletionMode}
                           </dd>
                         </div>
                         <div className="flex items-center justify-between gap-4 py-2.5">
-                          <dt className="text-muted-foreground">
+                          <dt className="text-[#a1a1a1]">
                             Public write rate limit
                           </dt>
-                          <dd className="font-mono text-[12px] tabular-nums">
+                          <dd className="font-mono text-[12px] tabular-nums text-white">
                             {
                               platformSettings.policies.rateLimits
                                 .publicWritesPerMinute
@@ -2628,10 +2651,10 @@ export default function Admin() {
                           </dd>
                         </div>
                         <div className="flex items-center justify-between gap-4 py-2.5">
-                          <dt className="text-muted-foreground">
+                          <dt className="text-[#a1a1a1]">
                             Admin read / write rate limits
                           </dt>
-                          <dd className="font-mono text-[12px] tabular-nums">
+                          <dd className="font-mono text-[12px] tabular-nums text-white">
                             {
                               platformSettings.policies.rateLimits
                                 .adminReadsPerMinute
@@ -2648,15 +2671,15 @@ export default function Admin() {
                     </div>
                   </div>
 
-                  <div className="border border-border bg-card">
-                    <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                      <h2 className="font-display text-[16px] font-bold">
+                  <div className="overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]">
+                    <div className="flex items-center justify-between border-b border-[#181818] px-5 py-3.5">
+                      <h2 className="text-[15px] font-semibold text-white">
                         Neon PostgreSQL table inventory
                       </h2>
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1.5 px-2.5 text-[11px] shadow-none"
+                        className="h-8 gap-1.5 px-2.5 text-[11.5px]"
                         onClick={() => void loadSettings()}
                       >
                         <RefreshCw className="size-3" />
@@ -2665,18 +2688,18 @@ export default function Admin() {
                     </div>
                     <table className="w-full text-left">
                       <thead>
-                        <tr className="border-b border-border text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                          <th className="px-4 py-2.5">Table</th>
-                          <th className="px-4 py-2.5 text-right">Row count</th>
+                        <tr className="border-b border-[#181818] text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]">
+                          <th className="px-5 py-2.5">Table</th>
+                          <th className="px-5 py-2.5 text-right">Row count</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border text-[13px]">
+                      <tbody className="divide-y divide-[#181818] text-[13px]">
                         {platformSettings.tables.map((tbl) => (
                           <tr key={tbl.name}>
-                            <td className="px-4 py-3 font-mono text-[12px]">
+                            <td className="px-5 py-3 font-mono text-[12.5px] text-white">
                               {tbl.name}
                             </td>
-                            <td className="px-4 py-3 text-right font-mono tabular-nums">
+                            <td className="px-5 py-3 text-right font-mono tabular-nums text-[#a1a1a1]">
                               {formatCount(tbl.rowCount)}
                             </td>
                           </tr>

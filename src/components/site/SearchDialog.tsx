@@ -88,21 +88,12 @@ export function SearchDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[10%] max-h-[calc(100dvh-4rem)] translate-y-0 gap-0 overflow-hidden rounded-[3px] border-border bg-card p-0 shadow-[0_30px_90px_-50px_rgba(28,26,22,0.55)] sm:max-w-2xl"
+        className="top-[12%] max-h-[calc(100dvh-4rem)] translate-y-0 gap-0 overflow-hidden rounded-[8px] border-[#222222] bg-[#0d0d0d] p-0 shadow-none sm:max-w-2xl"
       >
         <DialogTitle className="sr-only">Search W/L</DialogTitle>
         <DialogDescription className="sr-only">
           Search ideas by name, pitch, description or category, and find people.
         </DialogDescription>
-
-        <div className="flex items-center justify-between border-b border-border bg-paper-deep/45 px-4 py-2">
-          <span className="text-[8.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Search the ledger
-          </span>
-          <kbd className="border border-border bg-background px-1.5 py-0.5 text-[9px] leading-none text-muted-foreground">
-            esc
-          </kbd>
-        </div>
 
         <form
           onSubmit={(event) => {
@@ -111,120 +102,124 @@ export function SearchDialog({
               go(`/search?q=${encodeURIComponent(term.trim())}`);
             }
           }}
-          className="flex items-center gap-3 border-b border-border px-4 focus-within:bg-background/60"
+          className="flex items-center gap-3 border-b border-[#222222] bg-black px-4"
         >
-          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <Search className="size-4 shrink-0 text-[#737373]" />
           <input
             autoFocus
             value={term}
             onChange={(event) => setTerm(event.target.value)}
-            placeholder="Search ideas, categories, people"
+            placeholder="Search ideas, categories, people..."
             aria-label="Search W/L"
-            className="h-16 w-full bg-transparent text-[16px] tracking-[-0.01em] outline-none placeholder:text-muted-foreground/70 sm:text-[17px]"
+            className="h-14 w-full bg-transparent text-[15px] text-white outline-none placeholder:text-[#525252]"
           />
           {ready && (
-            <span className="hidden shrink-0 text-[9px] uppercase tracking-[0.12em] text-muted-foreground sm:block">
+            <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-[#737373] sm:block">
               {ideas === undefined || people === undefined
-                ? "Searching"
-                : `${ideas.length + people.length} results`}
+                ? "..."
+                : `${ideas.length + people.length}`}
             </span>
           )}
+          <kbd className="rounded-[4px] border border-[#222222] bg-[#0d0d0d] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[#737373]">
+            esc
+          </kbd>
         </form>
 
         <div className="max-h-[58vh] overflow-y-auto">
           {!ready ? (
             <div className="px-4 py-12 text-center">
-              <p className="font-serif text-[26px] italic text-border">W / L</p>
-              <p className="mt-3 text-[12.5px] text-muted-foreground">
-                Type at least two characters to search the ledger.
+              <p className="text-[13px] text-[#737373]">
+                Type at least two characters to search ideas or people.
               </p>
             </div>
           ) : ideas === undefined || people === undefined ? (
-            <div className="flex items-center justify-center py-14">
-              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="size-4 animate-spin text-[#737373]" />
             </div>
           ) : ideas.length === 0 && people.length === 0 ? (
             <div className="px-4 py-12 text-center">
-              <p className="text-[13px] text-muted-foreground">
-                Nothing matches “{debounced.trim()}” yet.
+              <p className="text-[13px] text-[#737373]">
+                No matches for &ldquo;{debounced.trim()}&rdquo;.
               </p>
             </div>
           ) : (
             <div>
               {ideas.length > 0 && (
                 <div>
-                  <div className="flex items-center justify-between px-4 pb-1.5 pt-4">
-                    <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <div className="flex items-center justify-between px-4 pb-2 pt-4">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                       Ideas
                     </p>
-                    <span className="text-[9px] tabular-nums text-muted-foreground/70">
+                    <span className="font-mono text-[11px] tabular-nums text-[#525252]">
                       {ideas.length}
                     </span>
                   </div>
-                  <ul>
-                    {ideas.map((idea) => (
-                      <li key={idea._id}>
-                        <button
-                          type="button"
-                          onClick={() => go(`/idea/${idea.slug}`)}
-                          className="group flex w-full items-center justify-between gap-4 border-t border-border/60 px-4 py-3 text-left transition-colors hover:bg-secondary/60"
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate font-display text-[14px] font-semibold tracking-[-0.02em]">
-                              {idea.title}
+                  <ul className="divide-y divide-[#181818] border-t border-[#181818]">
+                    {ideas.map((idea) => {
+                      const total = idea.wVotes + idea.lVotes;
+                      const wPct =
+                        total > 0 ? Math.round((idea.wVotes / total) * 100) : 0;
+                      return (
+                        <li key={idea._id}>
+                          <button
+                            type="button"
+                            onClick={() => go(`/idea/${idea.slug}`)}
+                            className="group flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-[#111111]"
+                          >
+                            <span className="min-w-0">
+                              <span className="block truncate text-[14px] font-medium text-white">
+                                {idea.title}
+                              </span>
+                              <span className="mt-0.5 block truncate text-[12px] text-[#737373]">
+                                {idea.category} · {total}{" "}
+                                {total === 1 ? "vote" : "votes"}
+                              </span>
                             </span>
-                            <span className="mt-0.5 block truncate text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">
-                              {idea.category} · {idea.wVotes + idea.lVotes} votes
+                            <span className="flex shrink-0 items-center gap-2 font-mono text-[12px] tabular-nums">
+                              <span className="text-[#4caf78]">
+                                {total > 0 ? `${wPct}%` : "—"}
+                              </span>
+                              <span className="text-[#383838]">/</span>
+                              <span className="text-[#e36d6d]">
+                                {total > 0 ? `${100 - wPct}%` : "—"}
+                              </span>
+                              <ArrowUpRight className="size-3.5 text-[#525252] transition-colors group-hover:text-white" />
                             </span>
-                          </span>
-                          <span className="flex shrink-0 items-center gap-2 text-[10.5px] font-medium tabular-nums">
-                            <span className="text-win">
-                              {idea.wVotes + idea.lVotes > 0
-                                ? `${Math.round((idea.wVotes / (idea.wVotes + idea.lVotes)) * 100)}%`
-                                : "—"}
-                            </span>
-                            <span className="text-border">/</span>
-                            <span className="text-lose">
-                              {idea.wVotes + idea.lVotes > 0
-                                ? `${100 - Math.round((idea.wVotes / (idea.wVotes + idea.lVotes)) * 100)}%`
-                                : "—"}
-                            </span>
-                            <ArrowUpRight className="size-3 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                          </span>
-                        </button>
-                      </li>
-                    ))}
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
 
               {people.length > 0 && (
                 <div className="pb-2">
-                  <div className="flex items-center justify-between px-4 pb-1.5 pt-4">
-                    <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <div className="flex items-center justify-between border-t border-[#181818] px-4 pb-2 pt-4">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                       People
                     </p>
-                    <span className="text-[9px] tabular-nums text-muted-foreground/70">
+                    <span className="font-mono text-[11px] tabular-nums text-[#525252]">
                       {people.length}
                     </span>
                   </div>
-                  <ul>
+                  <ul className="divide-y divide-[#181818] border-t border-[#181818]">
                     {people.map((person) => (
                       <li key={person.username}>
                         <button
                           type="button"
                           onClick={() => go(`/profile/${person.username}`)}
-                          className="group flex w-full items-center justify-between gap-4 border-t border-border/60 px-4 py-3 text-left transition-colors hover:bg-secondary/60"
+                          className="group flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-[#111111]"
                         >
-                          <span className="truncate text-[13px]">
-                            <span className="font-medium">
+                          <span className="truncate text-[14px]">
+                            <span className="font-medium text-white">
                               {person.displayName}
                             </span>
-                            <span className="ml-2 text-[11px] text-muted-foreground">
+                            <span className="ml-2 text-[12px] text-[#737373]">
                               @{person.username}
                             </span>
                           </span>
-                          <ArrowUpRight className="size-3 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          <ArrowUpRight className="size-3.5 shrink-0 text-[#525252] transition-colors group-hover:text-white" />
                         </button>
                       </li>
                     ))}
@@ -235,8 +230,8 @@ export function SearchDialog({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border bg-paper-deep/35 px-4 py-2.5 text-[9.5px] uppercase tracking-[0.12em] text-muted-foreground">
-          <span>Enter for all results</span>
+        <div className="flex items-center justify-between border-t border-[#222222] bg-black px-4 py-2.5 text-[11px] text-[#525252]">
+          <span>Press Enter for full results</span>
           <span className="hidden sm:block">One person. One vote.</span>
         </div>
       </DialogContent>

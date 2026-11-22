@@ -7,66 +7,62 @@ import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 import { FEED_TABS, type Category, type FeedSort } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, PenLine } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 const EMPTY_COPY: Record<
   FeedSort,
-  { kicker: string; title: string; body: string }
+  { title: string; body: string }
 > = {
   trending: {
-    kicker: "No activity yet",
-    title: "Nothing is trending.",
-    body: "Trending fills up as ideas collect votes and arguments. The first pitch starts the ledger.",
+    title: "Nothing is trending yet.",
+    body: "Trending fills up as ideas collect votes and arguments. Pitch the first idea to start the feed.",
   },
   new: {
-    kicker: "A blank page",
-    title: "No ideas have been pitched.",
+    title: "No ideas have been pitched yet.",
     body: "Be the first person to put an idea in front of the internet and ask for a verdict.",
   },
   featured: {
-    kicker: "The editors' shelf",
-    title: "Nothing has been pinned yet.",
-    body: "Featured is curated by hand. When an idea earns the label, it will be given a proper editorial treatment here.",
+    title: "No featured ideas yet.",
+    body: "Featured is curated by moderators. When an idea is highlighted, it will appear here.",
   },
   topW: {
-    kicker: "No winners yet",
-    title: "Nobody has backed an idea.",
-    body: "Top W ranks ideas the internet has actually backed. The first W opens the door.",
+    title: "No W verdicts yet.",
+    body: "Top W ranks the ideas the community wants to see built.",
   },
   topL: {
-    kicker: "No rejections yet",
-    title: "Nobody has said no.",
-    body: "Top L ranks ideas the internet has turned down. Someone has to go first.",
+    title: "No L verdicts yet.",
+    body: "Top L ranks the ideas the community turned down.",
   },
 };
 
 function LoadingRows() {
   return (
-    <div aria-hidden="true">
+    <div className="space-y-3" aria-hidden="true">
       {[0, 1, 2].map((row) => (
         <div
           key={row}
-          className="grid gap-4 border-t border-border py-7 sm:grid-cols-[minmax(0,1fr)_184px] sm:gap-8"
+          className="rounded-[8px] border border-[#222222] bg-[#080808] p-5 sm:p-6"
         >
-          <div>
-            <div className="h-2 w-28 animate-pulse bg-muted" />
-            <div className="mt-5 h-5 w-4/5 animate-pulse bg-muted" />
-            <div className="mt-2.5 h-3 w-full animate-pulse bg-muted/70" />
-            <div className="mt-2 h-3 w-2/3 animate-pulse bg-muted/70" />
-            <div className="mt-5 flex items-center gap-3">
-              <div className="size-6 animate-pulse rounded-full bg-muted" />
-              <div className="h-2.5 w-36 animate-pulse bg-muted/70" />
+          <div className="flex flex-col gap-5 sm:flex-row sm:justify-between">
+            <div className="flex-1">
+              <div className="h-3 w-32 rounded bg-[#141414]" />
+              <div className="mt-3.5 h-6 w-3/4 rounded bg-[#141414]" />
+              <div className="mt-2.5 h-4 w-full rounded bg-[#111111]" />
+              <div className="mt-1.5 h-4 w-2/3 rounded bg-[#111111]" />
             </div>
-          </div>
-          <div className="border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <div className="flex justify-between">
-              <div className="h-8 w-16 animate-pulse bg-muted" />
-              <div className="h-8 w-16 animate-pulse bg-muted/70" />
+            <div className="sm:w-[210px] sm:border-l sm:border-[#181818] sm:pl-6">
+              <div className="flex justify-between">
+                <div className="h-6 w-12 rounded bg-[#141414]" />
+                <div className="h-6 w-12 rounded bg-[#141414]" />
+              </div>
+              <div className="mt-3 h-1.5 w-full rounded-full bg-[#141414]" />
+              <div className="mt-4 flex gap-1.5">
+                <div className="h-8 w-10 rounded-[6px] bg-[#141414]" />
+                <div className="h-8 w-10 rounded-[6px] bg-[#141414]" />
+              </div>
             </div>
-            <div className="mt-3 h-[7px] w-full animate-pulse bg-muted" />
-            <div className="mt-2 h-2 w-24 animate-pulse bg-muted/70" />
           </div>
         </div>
       ))}
@@ -134,25 +130,17 @@ export function IdeaFeed({
     setLimit(pageSize);
   };
 
-  const underline =
-    sort === "topW"
-      ? "bg-win"
-      : sort === "topL"
-        ? "bg-lose"
-        : "bg-foreground";
-
   return (
     <div>
-
       {heading && (
-        <h2 className="mb-5 font-display text-[30px] font-semibold leading-none tracking-[-0.04em] sm:text-[34px]">
+        <h2 className="mb-5 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-white sm:text-[32px]">
           {heading}
         </h2>
       )}
 
       {showTabs && (
         <div
-          className="no-scrollbar -mx-1 flex gap-5 overflow-x-auto border-b border-border sm:gap-7"
+          className="no-scrollbar flex gap-6 overflow-x-auto border-b border-[#181818]"
           role="tablist"
           aria-label="Feed sort"
         >
@@ -166,21 +154,21 @@ export function IdeaFeed({
                 aria-selected={active}
                 onClick={() => selectSort(tab.value)}
                 className={cn(
-                  "relative whitespace-nowrap px-1 py-3 text-[11px] font-medium uppercase tracking-[0.13em] transition-colors duration-200",
+                  "relative whitespace-nowrap py-3 text-[13px] font-medium transition-colors duration-150",
                   active
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "text-white"
+                    : "text-[#737373] hover:text-white",
                 )}
               >
                 {tab.label}
                 {active && (
                   <motion.span
                     layoutId="feed-tab-active"
-                    className={cn("absolute inset-x-0 -bottom-px h-[2px]", underline)}
+                    className="absolute inset-x-0 -bottom-px h-[1.5px] bg-white"
                     transition={
                       reduceMotion
                         ? { duration: 0 }
-                        : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
+                        : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }
                     }
                   />
                 )}
@@ -190,48 +178,38 @@ export function IdeaFeed({
         </div>
       )}
 
-      <div className={cn(showTabs ? "mt-4" : "mt-0")}>
+      <div className={cn(showTabs ? "mt-5" : "mt-0")}>
         <CategoryFilter value={category} onChange={selectCategory} />
       </div>
 
-      <div className="mt-4">
+      <div className="mt-5">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${sort}:${category ?? "all"}`}
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             {ideas === undefined ? (
               <LoadingRows />
             ) : empty ? (
-              <div className="border-t border-border py-16 text-center sm:py-20">
-                <span className="mx-auto grid size-10 place-items-center border border-border">
-                  <span className="font-serif text-[19px] italic leading-none text-muted-foreground">
-                    {featured ? "F" : "0"}
-                  </span>
-                </span>
-                <p className="eyebrow mt-5">{emptyCopy.kicker}</p>
-                <p className="mx-auto mt-3 max-w-md font-display text-[27px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[31px]">
+              <div className="rounded-[8px] border border-[#222222] bg-[#080808] px-6 py-16 text-center">
+                <p className="text-[20px] font-semibold tracking-[-0.02em] text-white">
                   {category ? `Nothing in ${category} yet.` : emptyCopy.title}
                 </p>
-                <p className="mx-auto mt-3 max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
+                <p className="mx-auto mt-2.5 max-w-sm text-[14px] leading-relaxed text-[#737373]">
                   {category
                     ? "Be the first to put an idea in this category up for a verdict."
                     : emptyCopy.body}
                 </p>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
-                  <Button asChild className="h-9 gap-1.5">
-                    <Link to={pitchHref}>
-                      <PenLine className="size-3.5" />
-                      Pitch an idea
-                    </Link>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                  <Button asChild>
+                    <Link to={pitchHref}>Pitch an idea</Link>
                   </Button>
                   {category && (
                     <Button
-                      variant="ghost"
-                      className="h-9 text-muted-foreground"
+                      variant="outline"
                       onClick={() => selectCategory(null)}
                     >
                       Clear filter
@@ -241,69 +219,34 @@ export function IdeaFeed({
               </div>
             ) : featured ? (
               <div className="space-y-4">
-                {ideas.map((idea, index) => (
-                  <motion.div
-                    key={idea._id}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.4,
-                      delay: reduceMotion ? 0 : Math.min(index, 5) * 0.06,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    <FeaturedIdeaCard idea={idea} />
-                  </motion.div>
+                {ideas.map((idea) => (
+                  <FeaturedIdeaCard key={idea._id} idea={idea} />
                 ))}
-                {ideas.length > 0 && ideas.length < limit && (
-                  <p className="flex items-center justify-center gap-3 pt-6 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                    <span className="h-px w-7 bg-border" />
-                    End of the editors&apos; shelf
-                    <span className="h-px w-7 bg-border" />
-                  </p>
-                )}
               </div>
             ) : (
               <>
-                <ul className="border-b border-border">
+                <ul className="space-y-3">
                   {ideas.map((idea, index) => (
-                    <motion.li
-                      key={idea._id}
-                      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.36,
-                        delay: reduceMotion ? 0 : Math.min(index, 7) * 0.045,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    >
+                    <li key={idea._id}>
                       <IdeaCard
                         idea={idea}
                         rank={ranked ? index + 1 : undefined}
                         rankTone={sort === "topL" ? "lose" : "win"}
                       />
-                    </motion.li>
+                    </li>
                   ))}
                 </ul>
 
                 {ideas.length >= limit && limit < 50 && (
-                  <div className="mt-7 flex justify-center">
+                  <div className="mt-8 flex justify-center">
                     <Button
                       variant="outline"
-                      className="h-9 gap-2 px-5"
                       onClick={() => setLimit((value) => value + pageSize)}
                     >
-                      Next entries
+                      Load more
                       <ArrowDown className="size-3.5" />
                     </Button>
                   </div>
-                )}
-                {ideas.length > 0 && ideas.length < limit && (
-                  <p className="flex items-center justify-center gap-3 pt-7 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                    <span className="h-px w-7 bg-border" />
-                    End of the ledger
-                    <span className="h-px w-7 bg-border" />
-                  </p>
                 )}
               </>
             )}

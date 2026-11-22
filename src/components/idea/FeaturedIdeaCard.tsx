@@ -1,15 +1,14 @@
 import { VerdictBar } from "@/components/idea/VerdictBar";
 import { VoteButtons } from "@/components/idea/VoteButtons";
 import type { IdeaListItem } from "@/components/idea/IdeaCard";
-import { formatCount, initials, pluralize, relativeTime, splitPercentages } from "@/lib/format";
+import { UserAvatar } from "@/components/site/UserAvatar";
+import { formatCount, pluralize, relativeTime, splitPercentages } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, MessageSquare } from "lucide-react";
 import { Link } from "react-router";
 
 /**
- * Featured entries get a full editorial treatment rather than another feed
- * row: ink paper, a curatorial label, and the verdict set as a front-page
- * figure.
+ * Featured editorial highlight card in pure black minimalism.
  */
 export function FeaturedIdeaCard({
   idea,
@@ -24,98 +23,84 @@ export function FeaturedIdeaCard({
   return (
     <article
       className={cn(
-        "group relative overflow-hidden bg-ink text-ivory transition-colors duration-500 hover:bg-[#24211c]",
+        "group relative overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808] text-white transition-colors duration-150 hover:border-[#383838]",
         className,
       )}
     >
       <div className="grid lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.55fr)]">
-        <div className="p-6 sm:p-9 lg:p-11">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="inline-flex items-center gap-2 border border-ochre/40 px-2 py-1 text-[8.5px] font-semibold uppercase tracking-[0.2em] text-ochre">
-              <span className="size-1 bg-ochre" aria-hidden="true" />
+        <div className="p-6 sm:p-8 lg:p-10">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[12px]">
+            <span className="rounded-[4px] border border-[#222222] bg-[#111111] px-2 py-0.5 text-[11px] font-medium text-white">
               Featured
             </span>
-            <span className="text-[9px] font-medium uppercase tracking-[0.18em] text-ivory/40">
-              {idea.category}
-            </span>
-            <span className="text-[9px] uppercase tracking-[0.18em] text-ivory/25">
-              /
+            <span className="font-medium text-[#a1a1a1]">{idea.category}</span>
+            <span aria-hidden="true" className="text-[#383838]">
+              ·
             </span>
             <time
               dateTime={new Date(idea._creationTime).toISOString()}
-              className="text-[9px] uppercase tracking-[0.18em] text-ivory/40"
+              className="text-[#737373]"
             >
               {relativeTime(idea._creationTime)}
             </time>
           </div>
 
-          <h3 className="mt-6 font-display text-[clamp(1.8rem,4.1vw,2.9rem)] font-semibold leading-[1.04] tracking-[-0.045em]">
+          <h3 className="mt-5 text-[clamp(1.6rem,3.4vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-white">
             <Link
               to={href}
-              className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ivory/70"
+              className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-white/40"
             >
               {idea.title}
             </Link>
           </h3>
 
-          <p className="mt-4 line-clamp-3 max-w-xl text-[14px] leading-[1.75] text-ivory/55">
+          <p className="mt-3.5 line-clamp-3 max-w-xl text-[15px] leading-[1.65] text-[#a1a1a1]">
             {idea.shortDescription}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#181818] pt-5">
             <Link
               to={`/profile/${idea.author.username}`}
-              className="relative z-10 flex items-center gap-2.5 transition-opacity hover:opacity-70"
+              className="relative z-10 flex items-center gap-2.5 transition-opacity hover:opacity-80"
             >
-              {idea.author.avatarUrl ? (
-                <img
-                  src={idea.author.avatarUrl}
-                  alt=""
-                  className="size-7 rounded-full object-cover"
-                />
-              ) : (
-                <span className="grid size-7 place-items-center rounded-full border border-white/15 bg-white/5 text-[9px] font-semibold">
-                  {initials(idea.author.displayName)}
-                </span>
-              )}
-              <span className="text-[11.5px] text-ivory/55">
-                <span className="text-ivory/85">
+              <UserAvatar
+                name={idea.author.displayName}
+                image={idea.author.avatarUrl}
+                size="xs"
+              />
+              <span className="text-[12.5px] text-[#737373]">
+                <span className="font-medium text-[#a1a1a1]">
                   {idea.author.displayName}
-                </span>
-                <span className="mx-1.5 text-ivory/20">/</span>@
-                {idea.author.username}
+                </span>{" "}
+                @{idea.author.username}
               </span>
             </Link>
             <Link
               to={href}
-              className="relative z-10 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory/60 transition-colors hover:text-ivory"
+              className="relative z-10 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#a1a1a1] transition-colors group-hover:text-white"
             >
-              Read the full case
-              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              Read case
+              <ArrowUpRight className="size-3.5" />
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between border-t border-white/10 p-6 sm:p-9 lg:border-l lg:border-t-0 lg:p-8">
+        <div className="relative z-10 flex flex-col justify-between border-t border-[#181818] bg-black/50 p-6 sm:p-8 lg:border-l lg:border-t-0">
           <div>
-            <p className="text-[8.5px] font-semibold uppercase tracking-[0.2em] text-ivory/35">
-              The verdict so far
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
+              Community verdict
             </p>
 
-            <div className="mt-5 flex items-end justify-between gap-3">
+            <div className="mt-5 flex items-end justify-between gap-3 font-mono tabular-nums">
               <div>
-                <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-win">
-                  W
-                </span>
-                <p className="mt-1 font-display text-[42px] font-extrabold leading-none tracking-[-0.06em] text-win tabular-nums">
+                <span className="text-[11px] font-medium text-[#4caf78]">W</span>
+                <p className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#4caf78]">
                   {total > 0 ? `${w}%` : "—"}
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-lose">
-                  L
-                </span>
-                <p className="mt-1 font-display text-[42px] font-extrabold leading-none tracking-[-0.06em] text-lose tabular-nums">
+                <span className="text-[11px] font-medium text-[#e36d6d]">L</span>
+                <p className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#e36d6d]">
                   {total > 0 ? `${l}%` : "—"}
                 </p>
               </div>
@@ -126,36 +111,31 @@ export function FeaturedIdeaCard({
               lVotes={idea.lVotes}
               showLabels={false}
               size="lg"
-              tone="dark"
-              className="mt-3"
+              className="mt-4"
             />
-            <p className="mt-2.5 text-[9.5px] uppercase tracking-[0.16em] text-ivory/35">
+            <p className="mt-2.5 font-mono text-[11px] tabular-nums text-[#737373]">
               {total > 0
-                ? `${formatCount(total)} ${total === 1 ? "vote" : "votes"} counted`
+                ? `${formatCount(total)} ${total === 1 ? "vote" : "votes"}`
                 : "Awaiting the first vote"}
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-7">
             <VoteButtons
               ideaId={idea._id}
               wVotes={idea.wVotes}
               lVotes={idea.lVotes}
               compact
-              tone="dark"
             />
-            <div className="mt-4 flex items-center justify-between text-[10px] text-ivory/35">
+            <div className="mt-4 flex items-center justify-between text-[12px] text-[#737373]">
               <Link
                 to={`${href}#discussion`}
-                className="relative z-10 inline-flex items-center gap-1.5 transition-colors hover:text-ivory"
+                className="relative z-10 inline-flex items-center gap-1.5 transition-colors hover:text-white"
               >
-                <MessageSquare className="size-3" aria-hidden="true" />
+                <MessageSquare className="size-3.5" aria-hidden="true" />
                 {formatCount(idea.commentCount)}{" "}
                 {pluralize(idea.commentCount, "comment")}
               </Link>
-              <span className="uppercase tracking-[0.14em]">
-                Cast your verdict
-              </span>
             </div>
           </div>
         </div>

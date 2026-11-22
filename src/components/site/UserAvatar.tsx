@@ -26,7 +26,7 @@ export function UserAvatar({
         alt=""
         loading="lazy"
         className={cn(
-          "shrink-0 rounded-full border border-border object-cover",
+          "shrink-0 rounded-full border border-[#222222] bg-[#080808] object-cover",
           SIZES[size],
           className,
         )}
@@ -36,7 +36,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full border border-border bg-secondary font-medium tracking-wide text-secondary-foreground",
+        "grid shrink-0 place-items-center rounded-full border border-[#222222] bg-[#111111] font-medium tracking-wide text-[#a1a1a1]",
         SIZES[size],
         className,
       )}

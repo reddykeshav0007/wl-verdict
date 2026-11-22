@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 export default tseslint.config(
-  { ignores: ["dist", "src/convex"] },
+  { ignores: ["dist", "dist-server", "src/convex"] },
   {
     extends: [
       js.configs.recommended,

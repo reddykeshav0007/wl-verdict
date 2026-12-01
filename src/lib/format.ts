@@ -48,6 +48,15 @@ export function splitPercentages(wVotes: number, lVotes: number) {
   return { w, l: 100 - w, total };
 }
 
+/** Short summary of the current community verdict. */
+export function verdictLabel(wVotes: number, lVotes: number): string {
+  const { w, l, total } = splitPercentages(wVotes, lVotes);
+  if (total === 0) return "No votes yet";
+  if (w === l) return "Split verdict";
+  if (w > l) return w >= 65 ? "Strong W" : "Leaning W";
+  return l >= 65 ? "Strong L" : "Leaning L";
+}
+
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "WL";

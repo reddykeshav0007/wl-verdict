@@ -157,8 +157,8 @@ createRoot(document.getElementById("root")!).render(
                     path="/submit"
                     element={
                       <RequireAuth
-                        title="Sign in to pitch your idea"
-                        description="Pitching requires an account so verdicts stay accountable. It takes one email code."
+                        title="Sign in to submit an idea"
+                        description="An account is required to submit startup ideas."
                       >
                         <SubmitIdea />
                       </RequireAuth>
@@ -168,8 +168,8 @@ createRoot(document.getElementById("root")!).render(
                     path="/dashboard"
                     element={
                       <RequireAuth
-                        title="Sign in to see your ideas"
-                        description="Your pitches, their verdicts and your public profile live here."
+                        title="Sign in to view your dashboard"
+                        description="Manage your ideas, votes, and profile."
                       >
                         <Dashboard />
                       </RequireAuth>
@@ -179,8 +179,8 @@ createRoot(document.getElementById("root")!).render(
                     path="/admin"
                     element={
                       <RequireAuth
-                        title="Sign in for moderation"
-                        description="Moderation requires a signed-in moderator account."
+                        title="Sign in to access admin"
+                        description="Admin tools require an authorized account."
                       >
                         <Admin />
                       </RequireAuth>

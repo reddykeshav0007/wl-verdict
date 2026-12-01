@@ -15,7 +15,7 @@ export function CategoryFilter({
 
   return (
     <div
-      className="no-scrollbar relative -mx-1 overflow-x-auto px-1 pb-1"
+      className="no-scrollbar -mx-1 overflow-x-auto px-1 pb-1"
       role="group"
       aria-label="Filter by category"
     >
@@ -29,10 +29,10 @@ export function CategoryFilter({
               onClick={() => onChange(option.value)}
               aria-pressed={active}
               className={cn(
-                "whitespace-nowrap rounded-[6px] border px-3 py-1.5 text-[12px] font-medium transition-colors duration-150",
+                "whitespace-nowrap rounded-md border px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150",
                 active
-                  ? "border-[#525252] bg-[#181818] text-white"
-                  : "border-[#181818] bg-black text-[#737373] hover:border-[#222222] hover:text-[#a1a1a1]",
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-background text-muted-foreground hover:border-foreground/25 hover:text-foreground",
               )}
             >
               {option.label}

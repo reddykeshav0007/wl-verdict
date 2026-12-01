@@ -90,7 +90,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
       });
       setContent("");
       notifyLedgerChanged();
-      toast.success("Comment posted.");
+      toast.success("Argument posted.");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not post your comment.",
@@ -146,42 +146,45 @@ export function Comments({ ideaId }: { ideaId: string }) {
 
   return (
     <section id="discussion" className="scroll-mt-24">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#181818] pb-4">
-        <h2 className="text-[24px] font-semibold tracking-[-0.025em] text-white sm:text-[28px]">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
+        <h2 className="text-[22px] font-semibold tracking-[-0.025em] text-foreground">
           Discussion
         </h2>
-        <span className="font-mono text-[12px] tabular-nums text-[#737373]">
+        <span className="text-[13px] tabular-nums text-muted-foreground">
           {comments === undefined
-            ? "..."
-            : `${formatCount(comments.length)} ${pluralize(comments.length, "comment")}`}
+            ? "Loading"
+            : `${formatCount(comments.length)} ${pluralize(comments.length, "argument")}`}
         </span>
       </div>
 
       <div className="mt-6">
         {!isAuthenticated ? (
-          <div className="flex flex-col items-start justify-between gap-4 rounded-[8px] border border-[#222222] bg-[#080808] p-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-border bg-surface-subtle px-5 py-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-[14px] font-medium text-white">
-                Have a take on this idea?
+              <p className="text-[14px] font-medium text-foreground">
+                Have a stronger argument?
               </p>
-              <p className="mt-1 text-[13px] text-[#737373]">
-                Sign in to join the thread. One account, honest discussion.
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
+                Sign in to add your take. One account, one vote, honest arguments.
               </p>
             </div>
-            <Button asChild size="sm" className="shrink-0">
+            <Button asChild size="sm" className="h-9 shrink-0 px-4">
               <Link to={signInHref}>Sign in to comment</Link>
             </Button>
           </div>
         ) : (
           <form
             onSubmit={submit}
-            className="overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808] transition-colors focus-within:border-[#383838]"
+            className="overflow-hidden rounded-lg border border-border bg-background transition-colors focus-within:border-foreground/40"
           >
-            <div className="flex items-center justify-between border-b border-[#181818] px-4 py-2.5 text-[12px]">
-              <label htmlFor="comment-body" className="font-medium text-[#a1a1a1]">
-                Add a comment
+            <div className="flex items-baseline justify-between border-b border-border/70 bg-surface-subtle px-4 py-2.5">
+              <label
+                htmlFor="comment-body"
+                className="text-[12px] font-medium text-muted-foreground"
+              >
+                Your argument
               </label>
-              <span className="text-[#737373]">
+              <span className="text-[12px] text-muted-foreground">
                 {profile ? `@${profile.username}` : "You"}
               </span>
             </div>
@@ -192,19 +195,20 @@ export function Comments({ ideaId }: { ideaId: string }) {
               maxLength={MAX_LENGTH}
               placeholder="What's the strongest case for or against this idea?"
               aria-label="Write a comment"
-              className="min-h-24 resize-y rounded-none border-0 bg-transparent px-4 py-3 text-[14px] leading-relaxed text-white focus-visible:border-0"
+              className="min-h-24 resize-y rounded-none border-0 bg-transparent px-4 py-3 text-[14.5px] leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0"
             />
-            <div className="flex items-center justify-between gap-3 border-t border-[#181818] px-4 py-2.5">
-              <span className="font-mono text-[11px] tabular-nums text-[#737373]">
+            <div className="flex items-center justify-between gap-3 border-t border-border/70 px-4 py-2.5">
+              <span className="text-[12px] tabular-nums text-muted-foreground">
                 {content.length}/{MAX_LENGTH}
               </span>
               <Button
                 type="submit"
                 size="sm"
+                className="h-8 px-3.5"
                 disabled={posting || content.trim().length === 0}
               >
                 {posting && <Loader2 className="size-3.5 animate-spin" />}
-                Post comment
+                Post argument
               </Button>
             </div>
           </form>
@@ -213,29 +217,29 @@ export function Comments({ ideaId }: { ideaId: string }) {
 
       <div className="mt-8">
         {comments === undefined ? (
-          <div className="divide-y divide-[#181818]" aria-hidden="true">
+          <div className="divide-y divide-border" aria-hidden="true">
             {[0, 1].map((row) => (
               <div key={row} className="py-5">
                 <div className="flex items-center gap-3">
-                  <div className="size-8 rounded-full bg-[#141414]" />
-                  <div className="h-3 w-36 rounded bg-[#141414]" />
+                  <div className="size-8 animate-pulse rounded-full bg-muted" />
+                  <div className="h-3 w-36 animate-pulse rounded bg-muted" />
                 </div>
-                <div className="mt-4 h-3.5 w-full rounded bg-[#111111]" />
-                <div className="mt-2 h-3.5 w-3/4 rounded bg-[#111111]" />
+                <div className="mt-3.5 h-3.5 w-full animate-pulse rounded bg-muted/70" />
+                <div className="mt-2 h-3.5 w-3/4 animate-pulse rounded bg-muted/70" />
               </div>
             ))}
           </div>
         ) : comments.length === 0 ? (
-          <div className="rounded-[8px] border border-[#181818] bg-[#080808] px-6 py-12 text-center">
-            <p className="text-[16px] font-medium text-white">
-              No comments yet.
+          <div className="py-12 text-center">
+            <p className="text-[16px] font-medium tracking-[-0.015em] text-foreground">
+              No arguments yet
             </p>
-            <p className="mx-auto mt-1.5 max-w-xs text-[13px] text-[#737373]">
-              Start the discussion. Share what works or what breaks.
+            <p className="mx-auto mt-1.5 max-w-xs text-[13.5px] leading-relaxed text-muted-foreground">
+              Start the discussion with the strongest case for or against this idea.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-[#181818] border-t border-[#181818]">
+          <ul className="divide-y divide-border border-t border-border">
             {comments.map((comment) => {
               const own = user?._id === comment.userId;
               const edited = comment.updatedAt - comment._creationTime > 1500;
@@ -256,30 +260,30 @@ export function Comments({ ideaId }: { ideaId: string }) {
                       />
                     </Link>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px]">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                         <Link
                           to={`/profile/${comment.author.username}`}
-                          className="font-medium text-white transition-opacity hover:opacity-80"
+                          className="text-[13.5px] font-medium text-foreground transition-colors hover:text-muted-foreground"
                         >
                           {comment.author.displayName}
                         </Link>
-                        <span className="text-[12px] text-[#737373]">
+                        <span className="text-[12.5px] text-muted-foreground">
                           @{comment.author.username}
                         </span>
-                        <span className="text-[#383838]" aria-hidden="true">
+                        <span className="text-[12px] text-border" aria-hidden="true">
                           ·
                         </span>
                         <time
                           dateTime={new Date(
                             comment._creationTime,
                           ).toISOString()}
-                          className="text-[12px] text-[#737373]"
+                          className="text-[12.5px] text-muted-foreground"
                         >
                           {relativeTime(comment._creationTime)}
                         </time>
                         {edited && (
-                          <span className="text-[11px] text-[#525252]">
-                            (edited)
+                          <span className="text-[12px] text-muted-foreground">
+                            · edited
                           </span>
                         )}
                       </div>
@@ -292,12 +296,13 @@ export function Comments({ ideaId }: { ideaId: string }) {
                               setEditContent(event.target.value)
                             }
                             maxLength={MAX_LENGTH}
-                            className="min-h-20 resize-y"
+                            className="min-h-20 resize-y text-[14px]"
                             aria-label="Edit comment"
                           />
-                          <div className="mt-2.5 flex items-center gap-2">
+                          <div className="mt-2 flex items-center gap-2">
                             <Button
                               size="sm"
+                              className="h-8 px-3"
                               onClick={() => saveEdit(comment._id)}
                               disabled={savingEdit || !editContent.trim()}
                             >
@@ -309,6 +314,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
                             <Button
                               size="sm"
                               variant="ghost"
+                              className="h-8 px-3 text-muted-foreground"
                               onClick={() => setEditingId(null)}
                             >
                               Cancel
@@ -316,7 +322,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
                           </div>
                         </div>
                       ) : (
-                        <p className="mt-2 whitespace-pre-line break-words text-[14.5px] leading-[1.65] text-[#e5e5e5]">
+                        <p className="mt-2 whitespace-pre-line break-words text-[14.5px] leading-[1.65] text-foreground/90">
                           {comment.content}
                         </p>
                       )}
@@ -330,7 +336,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
                                 onClick={() =>
                                   startEdit(comment._id, comment.content)
                                 }
-                                className="inline-flex items-center gap-1.5 text-[12px] text-[#737373] transition-colors hover:text-white"
+                                className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
                               >
                                 <Pencil className="size-3" aria-hidden="true" />
                                 Edit
@@ -339,7 +345,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
                                 <AlertDialogTrigger asChild>
                                   <button
                                     type="button"
-                                    className="inline-flex items-center gap-1.5 text-[12px] text-[#737373] transition-colors hover:text-[#e36d6d]"
+                                    className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-destructive"
                                   >
                                     <Trash2
                                       className="size-3"
@@ -359,9 +365,11 @@ export function Comments({ ideaId }: { ideaId: string }) {
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
-                                    <AlertDialogCancel>Keep it</AlertDialogCancel>
+                                    <AlertDialogCancel>
+                                      Keep it
+                                    </AlertDialogCancel>
                                     <AlertDialogAction
-                                      className="border-[#e36d6d]/50 bg-[#261515] text-[#e36d6d] hover:bg-[#e36d6d] hover:text-black"
+                                      className="bg-destructive text-white hover:bg-destructive/90"
                                       onClick={() =>
                                         deleteComment(comment._id)
                                       }
@@ -387,7 +395,7 @@ export function Comments({ ideaId }: { ideaId: string }) {
                               type="button"
                               onClick={() => deleteComment(comment._id)}
                               disabled={deletingId === comment._id}
-                              className="inline-flex items-center gap-1.5 text-[12px] text-[#737373] transition-colors hover:text-[#e36d6d]"
+                              className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-destructive"
                             >
                               <Trash2 className="size-3" aria-hidden="true" />
                               Remove as moderator

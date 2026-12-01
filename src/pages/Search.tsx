@@ -12,15 +12,13 @@ const SUGGESTIONS = ["AI", "SaaS", "marketplace", "climate"];
 
 function SearchSkeleton() {
   return (
-    <div className="space-y-3" aria-hidden="true">
+    <div className="divide-y divide-border" aria-hidden="true">
       {[0, 1, 2].map((row) => (
-        <div
-          key={row}
-          className="rounded-[8px] border border-[#222222] bg-[#080808] p-6"
-        >
-          <div className="h-3 w-24 rounded bg-[#141414]" />
-          <div className="mt-4 h-5 w-3/5 rounded bg-[#141414]" />
-          <div className="mt-2 h-4 w-full rounded bg-[#111111]" />
+        <div key={row} className="py-7">
+          <div className="h-3 w-20 animate-pulse rounded bg-muted" />
+          <div className="mt-4 h-5 w-3/5 animate-pulse rounded bg-muted" />
+          <div className="mt-2.5 h-3.5 w-full animate-pulse rounded bg-muted/70" />
+          <div className="mt-2 h-3.5 w-2/3 animate-pulse rounded bg-muted/70" />
         </div>
       ))}
     </div>
@@ -85,21 +83,23 @@ export default function Search() {
   const pitchHref = isAuthenticated ? "/submit" : "/auth?returnTo=%2Fsubmit";
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8 sm:py-12">
-      <div className="flex items-center gap-2 text-[12px] text-[#737373]">
-        <Link to="/" className="transition-colors hover:text-white">
-          W/L
+    <div className="mx-auto w-full max-w-[1000px] px-5 py-9 sm:px-8 sm:py-12">
+      <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+        <Link to="/" className="transition-colors hover:text-foreground">
+          Ideas
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-[#a1a1a1]">Search</span>
+        <span className="text-foreground">Search</span>
       </div>
 
-      <h1 className="mt-5 text-[clamp(2.2rem,5vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em] text-white">
-        Search W/L
-      </h1>
-      <p className="mt-2.5 max-w-xl text-[15px] text-[#a1a1a1]">
-        Find ideas by title, pitch, category, or look up contributors.
-      </p>
+      <div className="mt-6">
+        <h1 className="text-[clamp(2.1rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground">
+          Search W/L
+        </h1>
+        <p className="mt-2 max-w-lg text-[15px] text-muted-foreground">
+          Search idea titles, pitches, categories, and contributors.
+        </p>
+      </div>
 
       <form
         onSubmit={(event) => {
@@ -109,26 +109,26 @@ export default function Search() {
         }}
         className="mt-8"
       >
-        <div className="flex items-center gap-3 rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-1.5 transition-colors focus-within:border-[#525252]">
+        <div className="flex items-center gap-3 rounded-lg border border-input bg-background px-4 transition-colors focus-within:border-foreground">
           <SearchIcon
-            className="size-4 shrink-0 text-[#737373]"
+            className="size-4 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Search ideas, categories, people..."
+            placeholder="Search ideas, categories, people"
             aria-label="Search W/L"
-            className="h-11 w-full bg-transparent text-[15px] text-white outline-none placeholder:text-[#525252]"
+            className="h-12 w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
           />
-          <Button type="submit" size="sm" className="shrink-0">
+          <Button type="submit" size="sm" className="h-8 shrink-0 px-3.5">
             Search
           </Button>
         </div>
       </form>
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-2">
-        <span className="text-[12px] text-[#737373]">Suggestions:</span>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="text-[12.5px] text-muted-foreground">Try:</span>
         {SUGGESTIONS.map((suggestion) => (
           <button
             key={suggestion}
@@ -137,7 +137,7 @@ export default function Search() {
               setInput(suggestion);
               setSearchParams({ q: suggestion });
             }}
-            className="rounded-[6px] border border-[#222222] bg-[#080808] px-2.5 py-1 text-[12px] text-[#a1a1a1] transition-colors hover:border-[#383838] hover:text-white"
+            className="rounded-md border border-border px-2.5 py-1 text-[12.5px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
           >
             {suggestion}
           </button>
@@ -145,42 +145,45 @@ export default function Search() {
       </div>
 
       {!ready ? (
-        <div className="mt-10 rounded-[8px] border border-[#222222] bg-[#080808] px-6 py-16 text-center">
-          <p className="text-[18px] font-semibold text-white">
-            {term ? "Type at least two characters." : "What are you looking for?"}
+        <div className="mt-10 border-t border-border py-16 text-center">
+          <p className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">
+            {term ? "Type at least two characters" : "What are you looking for?"}
           </p>
-          <p className="mx-auto mt-2 max-w-sm text-[14px] text-[#737373]">
-            Search across idea names, pitches, descriptions, categories, and
-            profiles.
+          <p className="mx-auto mt-1.5 max-w-sm text-[14px] leading-relaxed text-muted-foreground">
+            Search across idea names, pitches, descriptions, and categories.
           </p>
         </div>
       ) : ideas === undefined ? (
         <div className="mt-10">
-          <SearchSkeleton />
+          <div className="h-3 w-40 animate-pulse rounded bg-muted" />
+          <div className="mt-5">
+            <SearchSkeleton />
+          </div>
         </div>
       ) : (
         <div className="mt-10">
-          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#181818] pb-3.5">
-            <p className="text-[13px] text-[#a1a1a1]">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-3">
+            <p className="text-[13px] text-muted-foreground">
               Results for{" "}
-              <span className="font-medium text-white">&ldquo;{term}&rdquo;</span>
+              <span className="font-medium text-foreground">
+                &ldquo;{term}&rdquo;
+              </span>
             </p>
-            <span className="font-mono text-[12px] tabular-nums text-[#737373]">
+            <span className="text-[12.5px] tabular-nums text-muted-foreground">
               {ideas.length} {ideas.length === 1 ? "idea" : "ideas"}
               {people ? ` · ${people.length} people` : ""}
             </span>
           </div>
 
           {ideas.length === 0 ? (
-            <div className="mt-6 rounded-[8px] border border-[#222222] bg-[#080808] px-6 py-14 text-center">
-              <p className="text-[18px] font-semibold text-white">
-                Nothing matches &ldquo;{term}&rdquo;.
+            <div className="border-b border-border py-14 text-center">
+              <p className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">
+                Nothing matches &ldquo;{term}&rdquo;
               </p>
-              <p className="mx-auto mt-2 max-w-sm text-[14px] text-[#737373]">
-                No idea matches that query yet. Pitch it yourself and let the
-                community decide.
+              <p className="mx-auto mt-1.5 max-w-xs text-[14px] leading-relaxed text-muted-foreground">
+                Pitch the idea yourself and let the community weigh in.
               </p>
-              <Button asChild size="sm" className="mt-5">
+              <Button asChild size="sm" className="mt-5 h-9 gap-1.5 px-4">
                 <Link to={pitchHref}>
                   Pitch an idea
                   <ArrowUpRight className="size-3.5" />
@@ -188,7 +191,7 @@ export default function Search() {
               </Button>
             </div>
           ) : (
-            <ul className="mt-5 space-y-3">
+            <ul className="border-b border-border">
               {ideas.map((idea) => (
                 <li key={idea._id}>
                   <IdeaCard idea={idea} />
@@ -199,20 +202,18 @@ export default function Search() {
 
           {people && people.length > 0 && (
             <div className="mt-12">
-              <div className="flex items-baseline justify-between border-b border-[#181818] pb-3">
-                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-                  People
-                </p>
-                <span className="font-mono text-[12px] tabular-nums text-[#737373]">
+              <div className="flex items-baseline justify-between border-b border-border pb-3">
+                <p className="text-[13px] font-medium text-foreground">People</p>
+                <span className="text-[12.5px] tabular-nums text-muted-foreground">
                   {people.length}
                 </span>
               </div>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              <ul className="divide-y divide-border border-b border-border">
                 {people.map((person) => (
                   <li key={person.username}>
                     <Link
                       to={`/profile/${person.username}`}
-                      className="group flex items-center justify-between gap-4 rounded-[8px] border border-[#222222] bg-[#080808] p-4 transition-colors hover:border-[#383838]"
+                      className="group flex items-center justify-between gap-4 py-3.5 transition-colors hover:bg-surface-subtle"
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <UserAvatar
@@ -221,15 +222,15 @@ export default function Search() {
                           size="sm"
                         />
                         <span className="min-w-0">
-                          <span className="block truncate text-[14px] font-medium text-white">
+                          <span className="block truncate text-[14px] font-medium text-foreground">
                             {person.displayName}
                           </span>
-                          <span className="block truncate text-[12px] text-[#737373]">
+                          <span className="block truncate text-[12.5px] text-muted-foreground">
                             @{person.username}
                           </span>
                         </span>
                       </span>
-                      <ArrowUpRight className="size-4 shrink-0 text-[#525252] transition-colors group-hover:text-white" />
+                      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
                     </Link>
                   </li>
                 ))}

@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { apiJson } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { Check, Flag, Loader2 } from "lucide-react";
+import { Flag, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -90,7 +90,7 @@ export function ReportDialog({
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 text-[12px] text-[#737373] transition-colors hover:text-white"
+          className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <Flag className="size-3.5" aria-hidden="true" />
           {label}
@@ -98,15 +98,11 @@ export function ReportDialog({
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-            Moderation
-          </p>
           <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em]">
             Report {targetNoun}
           </DialogTitle>
           <DialogDescription>
-            Tell us what&apos;s wrong. Reports are private and reviewed by a
-            moderator.
+            Tell us what&apos;s wrong. Reports are private and reviewed by a moderator.
           </DialogDescription>
         </DialogHeader>
 
@@ -120,14 +116,20 @@ export function ReportDialog({
                 aria-pressed={active}
                 onClick={() => setReason(option.value)}
                 className={cn(
-                  "flex items-center justify-between rounded-[6px] border px-3.5 py-2.5 text-left text-[13px] transition-colors",
+                  "flex items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-[13.5px] transition-colors",
                   active
-                    ? "border-[#525252] bg-[#181818] text-white"
-                    : "border-[#222222] bg-black text-[#a1a1a1] hover:border-[#383838] hover:text-white",
+                    ? "border-foreground/30 bg-surface-subtle font-medium text-foreground"
+                    : "border-border text-muted-foreground hover:border-foreground/20 hover:text-foreground",
                 )}
               >
-                <span>{option.label}</span>
-                {active && <Check className="size-3.5 text-white" aria-hidden="true" />}
+                {option.label}
+                <span
+                  className={cn(
+                    "size-2.5 rounded-full border",
+                    active ? "border-foreground bg-foreground" : "border-input",
+                  )}
+                  aria-hidden="true"
+                />
               </button>
             );
           })}
@@ -136,29 +138,34 @@ export function ReportDialog({
         <div className="mt-2">
           <label
             htmlFor={`report-details-${targetType}-${targetId}`}
-            className="text-[12px] font-medium text-[#a1a1a1]"
+            className="text-[13px] font-medium text-foreground"
           >
-            Details <span className="font-normal text-[#737373]">(optional)</span>
+            Details <span className="font-normal text-muted-foreground">(optional)</span>
           </label>
           <Textarea
             id={`report-details-${targetType}-${targetId}`}
             value={details}
             maxLength={500}
             onChange={(event) => setDetails(event.target.value)}
-            placeholder="Anything a moderator should know..."
-            className="mt-2 min-h-20 resize-none"
+            placeholder="Anything a moderator should know."
+            className="mt-2 min-h-20 resize-none text-[13.5px]"
           />
         </div>
 
-        <div className="mt-2 flex justify-end gap-2 border-t border-[#181818] pt-4">
+        <div className="mt-2 flex justify-end gap-2">
           <Button
             variant="ghost"
+            className="h-9 text-muted-foreground"
             onClick={() => setOpen(false)}
             disabled={pending}
           >
             Cancel
           </Button>
-          <Button onClick={submit} disabled={pending}>
+          <Button
+            className="h-9 gap-1.5"
+            onClick={submit}
+            disabled={pending}
+          >
             {pending && <Loader2 className="size-3.5 animate-spin" />}
             Send report
           </Button>

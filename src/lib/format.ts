@@ -59,15 +59,6 @@ export function pluralize(count: number, singular: string, plural?: string) {
   return count === 1 ? singular : (plural ?? `${singular}s`);
 }
 
-export function verdictLabel(wVotes: number, lVotes: number): string {
-  const { total } = splitPercentages(wVotes, lVotes);
-  if (total < 5) return "Too early to call";
-  const { w } = splitPercentages(wVotes, lVotes);
-  if (w >= 70) return "The internet says W";
-  if (w <= 30) return "The internet says L";
-  return "The internet is split";
-}
-
 /** First two paragraphs, used for meta descriptions. */
 export function summarize(text: string, max = 160): string {
   const flat = text.replace(/\s+/g, " ").trim();

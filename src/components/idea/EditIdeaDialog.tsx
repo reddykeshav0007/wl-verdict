@@ -40,6 +40,7 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
   const [websiteUrl, setWebsiteUrl] = useState(idea.websiteUrl ?? "");
   const [pending, setPending] = useState(false);
 
+  // Reset the fields from the latest saved idea each time the dialog opens.
   const handleOpenChange = (next: boolean) => {
     if (next) {
       setTitle(idea.title);
@@ -82,21 +83,22 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Pencil className="size-3" />
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 gap-1.5 px-3 text-[12px]"
+        >
+          <Pencil className="size-3.5" />
           Edit
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-            Edit entry
-          </p>
-          <DialogTitle className="text-[22px] font-semibold tracking-[-0.02em]">
+          <DialogTitle className="text-[22px] font-semibold tracking-[-0.025em]">
             Edit your idea
           </DialogTitle>
           <DialogDescription>
-            Votes and comments stay attached. The link to this idea does not
+            Votes and comments stay attached. The link to this idea doesn&apos;t
             change.
           </DialogDescription>
         </DialogHeader>
@@ -104,13 +106,10 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
         <form onSubmit={save} className="mt-2 space-y-5">
           <div>
             <div className="flex items-baseline justify-between">
-              <label
-                htmlFor={`edit-title-${idea._id}`}
-                className="text-[13px] font-medium text-white"
-              >
+              <label htmlFor={`edit-title-${idea._id}`} className="text-[13px] font-medium">
                 Idea name
               </label>
-              <span className="font-mono text-[11px] tabular-nums text-[#737373]">
+              <span className="text-[12px] tabular-nums text-muted-foreground">
                 {title.length}/100
               </span>
             </div>
@@ -119,7 +118,7 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={100}
-              className="mt-2"
+              className="mt-2 h-10"
             />
           </div>
 
@@ -127,11 +126,11 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
             <div className="flex items-baseline justify-between">
               <label
                 htmlFor={`edit-pitch-${idea._id}`}
-                className="text-[13px] font-medium text-white"
+                className="text-[13px] font-medium"
               >
                 Short pitch
               </label>
-              <span className="font-mono text-[11px] tabular-nums text-[#737373]">
+              <span className="text-[12px] tabular-nums text-muted-foreground">
                 {shortDescription.length}/200
               </span>
             </div>
@@ -141,7 +140,7 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
               onChange={(event) => setShortDescription(event.target.value)}
               maxLength={200}
               rows={2}
-              className="mt-2 min-h-16 resize-none"
+              className="mt-2 min-h-16 resize-none text-[14px]"
             />
           </div>
 
@@ -149,11 +148,11 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
             <div className="flex items-baseline justify-between">
               <label
                 htmlFor={`edit-description-${idea._id}`}
-                className="text-[13px] font-medium text-white"
+                className="text-[13px] font-medium"
               >
                 Full description
               </label>
-              <span className="font-mono text-[11px] tabular-nums text-[#737373]">
+              <span className="text-[12px] tabular-nums text-muted-foreground">
                 {description.length}/2500
               </span>
             </div>
@@ -163,12 +162,12 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
               onChange={(event) => setDescription(event.target.value)}
               maxLength={2500}
               rows={8}
-              className="mt-2 min-h-40 resize-y leading-relaxed"
+              className="mt-2 min-h-40 resize-y text-[14px] leading-relaxed"
             />
           </div>
 
           <div>
-            <span className="text-[13px] font-medium text-white">Category</span>
+            <span className="text-[13px] font-medium">Category</span>
             <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Category">
               {CATEGORIES.map((option) => {
                 const active = category === option;
@@ -179,10 +178,10 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
                     aria-pressed={active}
                     onClick={() => setCategory(option)}
                     className={cn(
-                      "rounded-[6px] border px-2.5 py-1.5 text-[12px] font-medium transition-colors",
+                      "rounded-md border px-3 py-1.5 text-[12.5px] font-medium transition-colors",
                       active
-                        ? "border-white bg-white text-black"
-                        : "border-[#222222] bg-black text-[#a1a1a1] hover:border-[#383838] hover:text-white",
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
                     )}
                   >
                     {option}
@@ -195,30 +194,31 @@ export function EditIdeaDialog({ idea }: { idea: EditableIdea }) {
           <div>
             <label
               htmlFor={`edit-url-${idea._id}`}
-              className="text-[13px] font-medium text-white"
+              className="text-[13px] font-medium"
             >
               Website{" "}
-              <span className="font-normal text-[#737373]">(optional)</span>
+              <span className="font-normal text-muted-foreground">(optional)</span>
             </label>
             <Input
               id={`edit-url-${idea._id}`}
               value={websiteUrl}
               onChange={(event) => setWebsiteUrl(event.target.value)}
               placeholder="https://"
-              className="mt-2"
+              className="mt-2 h-10"
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-[#181818] pt-4">
+          <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button
               type="button"
               variant="ghost"
+              className="h-9 text-muted-foreground"
               onClick={() => setOpen(false)}
               disabled={pending}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" className="h-9 gap-1.5" disabled={pending}>
               {pending && <Loader2 className="size-3.5 animate-spin" />}
               Save changes
             </Button>

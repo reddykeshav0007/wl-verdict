@@ -9,7 +9,7 @@ const EXPLORE = [
   { to: "/top-l", label: "Top L" },
 ];
 
-const TAKE_PART = [
+const PARTICIPATE = [
   { to: "/submit", label: "Pitch an idea" },
   { to: "/search", label: "Search" },
   { to: "/dashboard", label: "Your ledger" },
@@ -17,35 +17,39 @@ const TAKE_PART = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-[#181818] bg-black text-white">
+    <footer className="mt-24 border-t border-border bg-surface-subtle text-foreground">
       <div className="mx-auto w-full max-w-[1200px] px-5 py-14 sm:px-8 sm:py-16">
-        <div className="grid gap-12 md:grid-cols-[1.6fr_0.7fr_0.7fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.6fr_0.7fr_0.7fr]">
           <div>
             <Link
               to="/"
-              className="inline-flex transition-opacity hover:opacity-80"
+              className="inline-flex text-[28px]"
               aria-label="W/L — home"
             >
-              <Brand className="text-[28px]" />
+              <Brand />
             </Link>
-            <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-[#737373]">
+            <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-muted-foreground">
               Every idea gets a verdict. Pitch it, and let the internet decide
               whether it deserves to exist.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium">
-              <span className="text-[#4caf78]">W — Build it</span>
-              <span className="text-[#e36d6d]">L — Leave it</span>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted-foreground">
+              <span>
+                <span className="font-semibold text-win">W</span> — build it
+              </span>
+              <span>
+                <span className="font-semibold text-lose">L</span> — leave it
+              </span>
             </div>
           </div>
 
           <nav aria-label="Explore">
-            <p className="text-[12px] font-medium text-[#737373]">Explore</p>
+            <p className="text-[12px] font-semibold text-foreground">Explore</p>
             <ul className="mt-4 space-y-2.5">
               {EXPLORE.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-[14px] text-[#a1a1a1] transition-colors hover:text-white"
+                    className="text-[13.5px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {item.label}
                   </Link>
@@ -54,14 +58,16 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <nav aria-label="Participate">
-            <p className="text-[12px] font-medium text-[#737373]">Participate</p>
+          <nav aria-label="Take part">
+            <p className="text-[12px] font-semibold text-foreground">
+              Take part
+            </p>
             <ul className="mt-4 space-y-2.5">
-              {TAKE_PART.map((item) => (
+              {PARTICIPATE.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-[14px] text-[#a1a1a1] transition-colors hover:text-white"
+                    className="text-[13.5px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {item.label}
                   </Link>
@@ -71,8 +77,8 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-[#181818] pt-6 text-[12px] text-[#525252] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} W/L</p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-[12px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} W/L. Ideas belong to the people who pitch them.</p>
           <p>One person. One vote.</p>
         </div>
       </div>

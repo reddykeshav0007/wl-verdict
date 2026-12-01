@@ -4,40 +4,40 @@ import {
   Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
-} from "lucide-react";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+} from "lucide-react"
+import { Toaster as Sonner, type ToasterProps } from "sonner"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      theme="dark"
+      theme="light"
       className="toaster group font-sans"
       icons={{
-        success: <CircleCheckIcon className="size-4 text-[#4caf78]" />,
-        info: <InfoIcon className="size-4 text-[#a1a1a1]" />,
-        warning: <TriangleAlertIcon className="size-4 text-[#d4a359]" />,
-        error: <OctagonXIcon className="size-4 text-[#e36d6d]" />,
-        loading: <Loader2Icon className="size-4 animate-spin text-[#a1a1a1]" />,
+        success: <CircleCheckIcon className="size-4 text-win" />,
+        info: <InfoIcon className="size-4 text-foreground" />,
+        warning: <TriangleAlertIcon className="size-4 text-ochre" />,
+        error: <OctagonXIcon className="size-4 text-lose" />,
+        loading: <Loader2Icon className="size-4 animate-spin text-muted-foreground" />,
       }}
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-[8px] !border !border-[#222222] !bg-[#0d0d0d] !font-sans !text-white !shadow-none",
-          title: "!text-[13px] !font-medium !tracking-[-0.01em] !text-white",
-          description: "!text-[12px] !text-[#a1a1a1]",
+            "!rounded-lg !border !border-border !bg-background !font-sans !text-foreground !shadow-[0_12px_32px_-8px_rgba(0,0,0,0.08)]",
+          title: "!text-[13px] !font-medium !tracking-[-0.005em]",
+          description: "!text-[12px] !text-muted-foreground",
         },
       }}
       style={
         {
-          "--normal-bg": "#0d0d0d",
-          "--normal-text": "#ffffff",
-          "--normal-border": "#222222",
+          "--normal-bg": "#ffffff",
+          "--normal-text": "#111111",
+          "--normal-border": "#e5e5e7",
           "--border-radius": "8px",
         } as React.CSSProperties
       }
       {...props}
     />
-  );
-};
+  )
+}
 
-export { Toaster };
+export { Toaster }

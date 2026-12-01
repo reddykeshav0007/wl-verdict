@@ -23,7 +23,7 @@ import {
   Link2,
   PenLine,
   ShieldAlert,
-  Share2,
+  Twitter,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -33,23 +33,27 @@ import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 function DetailSkeleton() {
   return (
     <div
-      className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8"
+      className="mx-auto w-full max-w-[1120px] px-5 py-10 sm:px-8"
       aria-hidden="true"
     >
-      <div className="h-4 w-28 rounded bg-[#141414]" />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="h-3.5 w-28 animate-pulse rounded bg-muted" />
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          <div className="h-4 w-24 rounded bg-[#141414]" />
-          <div className="mt-5 h-10 w-4/5 rounded bg-[#141414]" />
-          <div className="mt-4 h-5 w-full rounded bg-[#111111]" />
-          <div className="mt-2 h-5 w-2/3 rounded bg-[#111111]" />
+          <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+          <div className="mt-5 h-11 w-full animate-pulse rounded bg-muted" />
+          <div className="mt-3 h-11 w-4/5 animate-pulse rounded bg-muted" />
+          <div className="mt-6 h-4 w-full animate-pulse rounded bg-muted/70" />
+          <div className="mt-2 h-4 w-2/3 animate-pulse rounded bg-muted/70" />
           <div className="mt-10 space-y-3">
             {[0, 1, 2, 3].map((line) => (
-              <div key={line} className="h-4 w-full rounded bg-[#111111]" />
+              <div
+                key={line}
+                className="h-3.5 w-full animate-pulse rounded bg-muted/60"
+              />
             ))}
           </div>
         </div>
-        <div className="h-80 rounded-[8px] border border-[#222222] bg-[#080808]" />
+        <div className="h-80 animate-pulse rounded-xl bg-muted" />
       </div>
     </div>
   );
@@ -146,15 +150,16 @@ export default function IdeaDetail() {
 
   if (data === null || !idea) {
     return (
-      <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8">
-        <p className="font-mono text-[13px] text-[#737373]">404</p>
-        <h1 className="mt-3 max-w-2xl text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em] text-white">
-          This idea does not exist or was removed.
+      <div className="mx-auto w-full max-w-[1120px] px-5 py-20 sm:px-8">
+        <p className="text-[13px] font-medium text-muted-foreground">404</p>
+        <h1 className="mt-3 max-w-2xl text-[clamp(2rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground">
+          This idea doesn&apos;t exist — or it&apos;s been taken down.
         </h1>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#a1a1a1]">
-          Ideas hidden by moderation are only visible to their author.
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+          Ideas hidden by moderation are only visible to their author. Browse
+          other ideas in the meantime.
         </p>
-        <Button asChild className="mt-7">
+        <Button asChild className="mt-8 h-10 gap-1.5">
           <Link to="/trending">
             Explore ideas
             <ArrowUpRight className="size-4" />
@@ -176,7 +181,7 @@ export default function IdeaDetail() {
         await navigator.share({ title: shareText, url: shareUrl });
         return;
       } catch {
-        // Fall through to clipboard copy.
+        // Fall through to copying the link.
       }
     }
     try {
@@ -192,66 +197,66 @@ export default function IdeaDetail() {
   const isOwner = data.isOwner;
 
   return (
-    <article className="mx-auto w-full max-w-[1200px] px-5 py-8 sm:px-8 sm:py-12">
+    <article className="mx-auto w-full max-w-[1120px] px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/trending"
-          className="inline-flex items-center gap-1.5 text-[13px] text-[#a1a1a1] transition-colors hover:text-white"
+          className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
-          Back to feed
+          Back to ideas
         </Link>
         {hidden && (
-          <span className="rounded-[4px] border border-[#222222] bg-[#080808] px-2.5 py-1 text-[11px] font-medium text-[#d4a359]">
-            Hidden from public feeds
+          <span className="text-[12.5px] font-medium text-ochre">
+            Under review
           </span>
         )}
       </div>
 
       {hidden && (
-        <div className="mt-6 flex items-start gap-3 rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-3.5">
-          <EyeOff className="mt-0.5 size-4 shrink-0 text-[#a1a1a1]" />
-          <p className="text-[13px] leading-relaxed text-[#a1a1a1]">
+        <div className="mt-6 flex items-start gap-3 rounded-lg border border-border bg-surface-subtle px-4 py-3">
+          <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
             This idea is hidden from public feeds while moderation reviews it.
             {isOwner ? " Only you and moderators can see this page." : ""}
           </p>
         </div>
       )}
 
-      <header className="mt-8 border-b border-[#181818] pb-8">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#737373]">
-          <span className="font-medium text-[#a1a1a1]">{idea.category}</span>
-          <span aria-hidden="true">·</span>
+      <header className="mt-7 border-b border-border pb-8 sm:mt-9">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
+          <span className="font-medium text-foreground">{idea.category}</span>
+          <span className="text-border" aria-hidden="true">
+            ·
+          </span>
           <time dateTime={new Date(idea._creationTime).toISOString()}>
             {formatDate(idea._creationTime)}
           </time>
         </div>
 
-        <h1 className="mt-4 max-w-4xl text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.035em] text-white">
+        <h1 className="mt-3.5 max-w-4xl text-[clamp(2.1rem,4.8vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground">
           {idea.title}
         </h1>
 
-        <p className="mt-4 max-w-[68ch] text-[17px] leading-[1.6] text-[#a1a1a1] sm:text-[19px]">
+        <p className="mt-4 max-w-[65ch] text-[18px] leading-[1.55] text-muted-foreground sm:text-[20px]">
           {idea.shortDescription}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             to={`/profile/${data.author.username}`}
-            className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
+            className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-75"
           >
             <UserAvatar
               name={data.author.displayName}
               image={data.author.avatarUrl}
               size="sm"
             />
-            <span className="text-[13px]">
-              <span className="font-medium text-white">
-                {data.author.displayName}
-              </span>
-              <span className="ml-1.5 text-[#737373]">
-                @{data.author.username}
-              </span>
+            <span className="text-[13.5px] font-medium text-foreground">
+              {data.author.displayName}
+            </span>
+            <span className="text-[13px] text-muted-foreground">
+              @{data.author.username}
             </span>
           </Link>
 
@@ -260,7 +265,7 @@ export default function IdeaDetail() {
               href={idea.websiteUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-1.5 text-[13px] text-[#a1a1a1] underline decoration-[#383838] underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+              className="inline-flex items-center gap-1 text-[13px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground hover:text-foreground"
             >
               {idea.websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
               <ArrowUpRight className="size-3.5" />
@@ -269,92 +274,99 @@ export default function IdeaDetail() {
         </div>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+      <div className="mt-9 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
         <aside className="order-first min-w-0 lg:order-none lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-6">
-            <div className="flex items-center justify-between border-b border-[#181818] pb-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-                Community verdict
-              </p>
-              <span className="font-mono text-[11px] tabular-nums text-[#737373]">
-                {formatCount(total)} {total === 1 ? "vote" : "votes"}
-              </span>
-            </div>
-
-            <div className="mt-5 flex items-end justify-between gap-3 font-mono tabular-nums">
-              <div>
-                <span className="text-[11px] font-medium text-[#4caf78]">W</span>
-                <p className="mt-1 text-[38px] font-semibold leading-none tracking-[-0.03em] text-[#4caf78]">
-                  {total === 0 ? "—" : `${split.w}%`}
+          <div className="overflow-hidden rounded-xl border border-border bg-surface-subtle">
+            <div className="p-6">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <p className="text-[13px] font-medium text-foreground">
+                  Community verdict
                 </p>
-                <span className="mt-1.5 block font-sans text-[11px] text-[#737373]">
-                  Build it
+                <span className="text-[12.5px] tabular-nums text-muted-foreground">
+                  {total === 0
+                    ? "No votes"
+                    : `${formatCount(total)} ${total === 1 ? "vote" : "votes"}`}
                 </span>
               </div>
-              <div className="text-right">
-                <span className="text-[11px] font-medium text-[#e36d6d]">L</span>
-                <p className="mt-1 text-[38px] font-semibold leading-none tracking-[-0.03em] text-[#e36d6d]">
-                  {total === 0 ? "—" : `${split.l}%`}
-                </p>
-                <span className="mt-1.5 block font-sans text-[11px] text-[#737373]">
-                  Leave it
-                </span>
+
+              <div className="mt-5 flex items-end justify-between gap-3">
+                <div>
+                  <span className="text-[12px] font-semibold text-win">W</span>
+                  <p className="mt-0.5 text-[36px] font-semibold leading-none tracking-[-0.03em] text-win tabular-nums">
+                    {total === 0 ? "—" : `${split.w}%`}
+                  </p>
+                  <span className="mt-1.5 block text-[12px] text-muted-foreground">
+                    Build it
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[12px] font-semibold text-lose">L</span>
+                  <p className="mt-0.5 text-[36px] font-semibold leading-none tracking-[-0.03em] text-lose tabular-nums">
+                    {total === 0 ? "—" : `${split.l}%`}
+                  </p>
+                  <span className="mt-1.5 block text-[12px] text-muted-foreground">
+                    Leave it
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <VerdictBar
-              wVotes={idea.wVotes}
-              lVotes={idea.lVotes}
-              size="lg"
-              showLabels={false}
-              className="mt-4"
-            />
-
-            <p className="mt-3 text-[12.5px] text-[#a1a1a1]">
-              {total === 0
-                ? "No votes yet. Cast the first verdict."
-                : verdictLabel(idea.wVotes, idea.lVotes)}
-            </p>
-
-            <div className="mt-5 border-t border-[#181818] pt-5">
-              <VoteButtons
-                ideaId={idea._id}
+              <VerdictBar
                 wVotes={idea.wVotes}
                 lVotes={idea.lVotes}
-                layout="stack"
+                size="lg"
+                showLabels={false}
+                className="mt-4"
               />
-              <p className="mt-3 text-[11.5px] leading-relaxed text-[#737373]">
-                One active vote per person. Click again to clear or switch.
+
+              <p className="mt-3 text-[12.5px] text-muted-foreground">
+                {total === 0
+                  ? "No votes yet. Cast the first verdict."
+                  : verdictLabel(idea.wVotes, idea.lVotes)}
               </p>
+
+              <div className="mt-5 border-t border-border pt-5">
+                <p className="mb-2.5 text-[12.5px] font-medium text-foreground">
+                  Cast your verdict
+                </p>
+                <VoteButtons
+                  ideaId={idea._id}
+                  wVotes={idea.wVotes}
+                  lVotes={idea.lVotes}
+                  layout="stack"
+                />
+                <p className="mt-3 text-[12px] text-muted-foreground">
+                  One vote per person. Changeable anytime.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t border-border bg-background px-5 py-3">
+              <button
+                type="button"
+                onClick={share}
+                className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Link2 className="size-3.5" aria-hidden="true" />
+                Copy link
+              </button>
+              <a
+                href={xIntent}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Twitter className="size-3.5" aria-hidden="true" />
+                Post
+              </a>
+              {!isOwner && user && (
+                <ReportDialog targetType="idea" targetId={idea._id} />
+              )}
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-3">
-            <button
-              type="button"
-              onClick={share}
-              className="inline-flex items-center gap-1.5 text-[12px] text-[#a1a1a1] transition-colors hover:text-white"
-            >
-              <Link2 className="size-3.5" aria-hidden="true" />
-              Copy link
-            </button>
-            <a
-              href={xIntent}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[12px] text-[#a1a1a1] transition-colors hover:text-white"
-            >
-              <Share2 className="size-3.5" aria-hidden="true" />
-              Share
-            </a>
-            {!isOwner && user && (
-              <ReportDialog targetType="idea" targetId={idea._id} />
-            )}
-          </div>
-
-          <div className="mt-4 rounded-[8px] border border-[#222222] bg-[#080808] p-5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-              Author
+          <div className="mt-6 border-t border-border pt-5">
+            <p className="text-[12px] font-medium text-muted-foreground">
+              About the author
             </p>
             <div className="mt-3 flex items-center gap-3">
               <UserAvatar
@@ -365,13 +377,13 @@ export default function IdeaDetail() {
               <div className="min-w-0">
                 <Link
                   to={`/profile/${data.author.username}`}
-                  className="block truncate text-[14px] font-medium text-white hover:underline"
+                  className="block truncate text-[14px] font-medium text-foreground transition-colors hover:text-muted-foreground"
                 >
                   {data.author.displayName}
                 </Link>
                 <Link
                   to={`/profile/${data.author.username}`}
-                  className="block truncate text-[12px] text-[#737373] hover:text-white"
+                  className="block truncate text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   @{data.author.username}
                 </Link>
@@ -379,12 +391,12 @@ export default function IdeaDetail() {
             </div>
 
             {authorProfile?.profile.bio && (
-              <p className="mt-3 text-[13px] leading-relaxed text-[#a1a1a1]">
+              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
                 {authorProfile.profile.bio}
               </p>
             )}
 
-            <div className="mt-4 flex items-center justify-between border-t border-[#181818] pt-3 text-[12px] text-[#737373]">
+            <div className="mt-3 flex items-center justify-between text-[12px] text-muted-foreground">
               <span>
                 {authorProfile
                   ? `${formatCount(authorProfile.stats.ideas)} ${authorProfile.stats.ideas === 1 ? "idea" : "ideas"} pitched`
@@ -392,10 +404,10 @@ export default function IdeaDetail() {
               </span>
               <Link
                 to={`/profile/${data.author.username}`}
-                className="inline-flex items-center gap-1 text-[#a1a1a1] transition-colors hover:text-white"
+                className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-muted-foreground"
               >
                 Profile
-                <ArrowUpRight className="size-3" />
+                <ArrowUpRight className="size-3.5" />
               </Link>
             </div>
           </div>
@@ -403,10 +415,10 @@ export default function IdeaDetail() {
           {data.viewerIsAdmin && (
             <Link
               to="/admin"
-              className="mt-3 flex items-center gap-2 rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-3 text-[12.5px] text-[#a1a1a1] transition-colors hover:border-[#383838] hover:text-white"
+              className="mt-5 flex items-center gap-2 rounded-lg border border-border px-3.5 py-2.5 text-[12.5px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
             >
-              <ShieldAlert className="size-4" />
-              Moderate in Admin Panel
+              <ShieldAlert className="size-3.5" />
+              Moderate in admin panel
             </Link>
           )}
         </aside>
@@ -415,12 +427,12 @@ export default function IdeaDetail() {
           <section aria-labelledby="pitch-heading">
             <h2
               id="pitch-heading"
-              className="border-b border-[#181818] pb-3 text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]"
+              className="border-b border-border pb-3 text-[14px] font-medium text-muted-foreground"
             >
               The pitch
             </h2>
 
-            <div className="idea-prose mt-6 max-w-[68ch] text-[16px] leading-[1.75]">
+            <div className="idea-prose mt-6 max-w-[65ch] text-[16px] leading-[1.75] text-foreground/90">
               {paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
@@ -428,49 +440,49 @@ export default function IdeaDetail() {
           </section>
 
           {isOwner && !hidden && (
-            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#181818] pt-5">
-              <Button asChild variant="outline" size="sm">
+            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+              <Button asChild variant="outline" size="sm" className="h-9 gap-1.5">
                 <Link to="/dashboard">
                   <PenLine className="size-3.5" />
-                  Manage in your ledger
+                  Edit this idea
                 </Link>
               </Button>
-              <span className="text-[12px] text-[#737373]">
-                Your idea. You can edit it from your dashboard.
+              <span className="text-[12.5px] text-muted-foreground">
+                Your idea. You can still vote on it.
               </span>
             </div>
           )}
 
-          <div className="mt-14 border-t border-[#181818] pt-10">
+          <div className="mt-14 border-t border-border pt-9">
             <Comments ideaId={idea._id} />
           </div>
         </div>
       </div>
 
       {relatedIdeas.length > 0 && (
-        <section className="mt-16 border-t border-[#181818] pt-10">
+        <section className="mt-16 border-t border-border pt-9">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-[22px] font-semibold tracking-[-0.025em] text-white sm:text-[26px]">
+            <h2 className="text-[22px] font-semibold tracking-[-0.025em] text-foreground">
               More in {idea.category}
             </h2>
             <Link
               to="/trending"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-[#a1a1a1] transition-colors hover:text-white"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               All ideas
               <ArrowUpRight className="size-3.5" />
             </Link>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {relatedIdeas.map((entry) => {
               const entrySplit = splitPercentages(entry.wVotes, entry.lVotes);
               return (
                 <article
                   key={entry._id}
-                  className="group relative rounded-[8px] border border-[#222222] bg-[#080808] p-5 transition-colors hover:border-[#383838]"
+                  className="group relative rounded-lg border border-border bg-background p-5 transition-colors hover:border-foreground/25 hover:bg-surface-subtle"
                 >
-                  <div className="flex items-center justify-between text-[11px] text-[#737373]">
+                  <div className="flex items-center justify-between text-[12px] text-muted-foreground">
                     <span>{entry.category}</span>
                     <time
                       dateTime={new Date(entry._creationTime).toISOString()}
@@ -478,7 +490,7 @@ export default function IdeaDetail() {
                       {relativeTime(entry._creationTime)}
                     </time>
                   </div>
-                  <h3 className="mt-3 text-[16px] font-semibold leading-snug text-white">
+                  <h3 className="mt-2.5 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-foreground">
                     <Link
                       to={`/idea/${entry.slug}`}
                       className="outline-none after:absolute after:inset-0 after:content-['']"
@@ -487,12 +499,12 @@ export default function IdeaDetail() {
                     </Link>
                   </h3>
                   <div className="mt-4">
-                    <div className="flex items-center justify-between font-mono text-[12px] font-semibold tabular-nums">
+                    <div className="flex items-center justify-between text-[12px] font-medium tabular-nums">
                       <span
                         className={cn(
                           entrySplit.total > 0
-                            ? "text-[#4caf78]"
-                            : "text-[#737373]",
+                            ? "text-win"
+                            : "text-muted-foreground",
                         )}
                       >
                         W {entrySplit.total > 0 ? `${entrySplit.w}%` : "—"}
@@ -500,8 +512,8 @@ export default function IdeaDetail() {
                       <span
                         className={cn(
                           entrySplit.total > 0
-                            ? "text-[#e36d6d]"
-                            : "text-[#737373]",
+                            ? "text-lose"
+                            : "text-muted-foreground",
                         )}
                       >
                         {entrySplit.total > 0 ? `${entrySplit.l}%` : "—"} L

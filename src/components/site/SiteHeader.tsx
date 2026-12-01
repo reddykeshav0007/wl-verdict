@@ -19,9 +19,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpRight,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -44,22 +42,31 @@ const NAV = [
 function Avatar({
   name,
   image,
+  size = "sm",
 }: {
   name: string;
   image?: string;
+  size?: "sm" | "md";
 }) {
+  const dimension = size === "sm" ? "size-8 text-[11px]" : "size-10 text-xs";
   if (image) {
     return (
       <img
         src={image}
         alt=""
-        className="size-8 rounded-full border border-[#222222] object-cover"
+        className={cn(
+          "rounded-full border border-border object-cover",
+          dimension,
+        )}
       />
     );
   }
   return (
     <span
-      className="grid size-8 place-items-center rounded-full border border-[#222222] bg-[#111111] text-[10px] font-medium tracking-wide text-[#a1a1a1]"
+      className={cn(
+        "grid place-items-center rounded-full border border-border bg-secondary font-medium text-foreground",
+        dimension,
+      )}
       aria-hidden="true"
     >
       {initials(name)}
@@ -72,7 +79,6 @@ export function SiteHeader() {
   const { profile } = useProfile();
   const location = useLocation();
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -112,69 +118,59 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#181818] bg-black/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-8">
-          <div className="flex items-center gap-8">
-            <Link
-              to="/"
-              className="flex shrink-0 items-center py-1 transition-opacity hover:opacity-80"
-              aria-label="W/L — home"
-            >
-              <Brand className="text-[22px]" />
-            </Link>
+          <Link
+            to="/"
+            className="shrink-0 py-1 text-[22px]"
+            aria-label="W/L — home"
+          >
+            <Brand />
+          </Link>
 
-            <nav
-              className="hidden items-center gap-1 lg:flex"
-              aria-label="Primary"
-            >
-              {NAV.map((item) => {
-                const active = location.pathname.startsWith(item.href);
-                return (
-                  <NavLink
-                    key={item.href}
-                    to={item.href}
-                    className={cn(
-                      "relative px-3 py-2 text-[13px] font-medium transition-colors duration-150",
-                      active
-                        ? "text-white"
-                        : "text-[#a1a1a1] hover:text-white",
-                    )}
-                  >
-                    {item.label}
-                    {active && (
-                      <motion.span
-                        layoutId="nav-active"
-                        transition={
-                          reduceMotion
-                            ? { duration: 0 }
-                            : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }
-                        }
-                        className="absolute inset-x-3 -bottom-[14px] h-[1.5px] bg-white"
-                      />
-                    )}
-                  </NavLink>
-                );
-              })}
-            </nav>
-          </div>
+          <nav
+            className="hidden items-center gap-7 lg:flex"
+            aria-label="Primary"
+          >
+            {NAV.map((item) => {
+              const active = location.pathname.startsWith(item.href);
+              return (
+                <NavLink
+                  key={item.href}
+                  to={item.href}
+                  className={cn(
+                    "relative whitespace-nowrap py-1 text-[13.5px] font-medium tracking-[-0.005em] transition-colors duration-150",
+                    active
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                  {active && (
+                    <span className="absolute inset-x-0 -bottom-[19px] h-[1.5px] bg-foreground" />
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-9 items-center gap-2 rounded-[6px] border border-[#222222] bg-[#080808] px-3 text-[13px] text-[#737373] transition-colors hover:border-[#383838] hover:text-white sm:flex"
+              className="hidden h-9 items-center gap-2 rounded-md border border-border bg-surface-subtle px-3 text-[13px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground sm:flex"
               aria-label="Search W/L"
             >
               <Search className="size-3.5" />
-              <span className="hidden md:inline">Search</span>
-              <kbd className="ml-1 rounded-[3px] border border-[#222222] bg-black px-1.5 py-0.5 font-mono text-[10px] leading-none text-[#737373]">
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground xl:inline">
                 /
               </kbd>
             </button>
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="grid size-9 place-items-center rounded-[6px] text-[#a1a1a1] transition-colors hover:bg-[#111111] hover:text-white sm:hidden"
+              className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:hidden"
               aria-label="Search W/L"
             >
               <Search className="size-4" />
@@ -183,21 +179,19 @@ export function SiteHeader() {
             <Button
               asChild
               size="sm"
-              className="hidden h-9 gap-1.5 px-3.5 sm:inline-flex"
+              className="hidden h-9 px-3.5 sm:inline-flex"
             >
-              <Link to={submitHref}>
-                Pitch an idea
-              </Link>
+              <Link to={submitHref}>Pitch an idea</Link>
             </Button>
 
             {isLoading ? (
-              <div className="size-8 rounded-full border border-[#222222] bg-[#111111]" />
+              <div className="size-8 animate-pulse rounded-full bg-muted" />
             ) : isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="ml-0.5 rounded-full transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className="rounded-full ring-offset-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label="Account menu"
                   >
                     <Avatar name={displayName} image={avatarUrl} />
@@ -205,10 +199,10 @@ export function SiteHeader() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" sideOffset={8} className="w-56">
                   <DropdownMenuLabel className="px-2.5 py-2 font-normal">
-                    <span className="block truncate text-[13px] font-medium text-white">
+                    <span className="block truncate text-[13px] font-semibold text-foreground">
                       {displayName}
                     </span>
-                    <span className="mt-0.5 block truncate text-[12px] text-[#737373]">
+                    <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
                       {profile ? `@${profile.username}` : user?.email}
                     </span>
                   </DropdownMenuLabel>
@@ -236,17 +230,19 @@ export function SiteHeader() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onSelect={handleSignOut}
-                  >
+                  <DropdownMenuItem onSelect={handleSignOut}>
                     <LogOut className="size-4" />
                     Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild variant="ghost" size="sm" className="h-9 px-3">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="h-9 px-3 text-[13px]"
+              >
                 <Link
                   to={`/auth?returnTo=${encodeURIComponent(location.pathname)}`}
                 >
@@ -259,56 +255,55 @@ export function SiteHeader() {
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="grid size-9 place-items-center rounded-[6px] text-[#a1a1a1] transition-colors hover:bg-[#111111] hover:text-white lg:hidden"
+                  className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
                   aria-label="Open menu"
                 >
                   <Menu className="size-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="p-0">
+              <SheetContent
+                side="right"
+                className="w-full border-l border-border bg-background p-0 text-foreground sm:max-w-sm"
+              >
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
-                <div className="flex h-16 items-center border-b border-[#181818] px-6">
+                <div className="flex h-16 items-center border-b border-border px-6">
                   <Link
                     to="/"
                     aria-label="W/L — home"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex"
+                    className="inline-flex text-[22px]"
                   >
-                    <Brand className="text-[22px]" />
+                    <Brand />
                   </Link>
                 </div>
 
                 <nav
-                  className="flex flex-1 flex-col overflow-y-auto px-6 py-5"
+                  className="flex flex-col px-6 py-5"
                   aria-label="Mobile"
                   onClick={() => setMobileOpen(false)}
                 >
-                  <div className="divide-y divide-[#181818] border-b border-[#181818]">
+                  <div className="divide-y divide-border">
                     {NAV.map((item) => (
                       <NavLink
                         key={item.href}
                         to={item.href}
                         className={({ isActive }) =>
                           cn(
-                            "flex items-center justify-between py-4 text-[18px] font-medium tracking-[-0.02em] transition-colors",
+                            "flex items-center justify-between py-3.5 text-[17px] font-medium tracking-[-0.015em] transition-colors",
                             isActive
-                              ? "text-white"
-                              : "text-[#a1a1a1] hover:text-white",
+                              ? "text-foreground"
+                              : "text-muted-foreground hover:text-foreground",
                           )
                         }
                       >
-                        <span>{item.label}</span>
-                        <ArrowUpRight className="size-4 text-[#525252]" />
+                        {item.label}
                       </NavLink>
                     ))}
                   </div>
 
                   <div className="mt-6 grid gap-2.5">
-                    <Button asChild size="lg" className="w-full justify-between">
-                      <Link to={submitHref}>
-                        Pitch your idea
-                        <ArrowUpRight className="size-4" />
-                      </Link>
+                    <Button asChild size="lg" className="w-full">
+                      <Link to={submitHref}>Pitch an idea</Link>
                     </Button>
                     <Button
                       type="button"
@@ -318,20 +313,20 @@ export function SiteHeader() {
                         setMobileOpen(false);
                         setSearchOpen(true);
                       }}
-                      className="w-full justify-between"
+                      className="w-full justify-center gap-2"
                     >
-                      Search ideas
-                      <Search className="size-4 text-[#737373]" />
+                      <Search className="size-4" />
+                      Search
                     </Button>
                   </div>
 
-                  <div className="mt-8 border-t border-[#181818] pt-5">
+                  <div className="mt-8 border-t border-border pt-5">
                     {isAuthenticated ? (
                       <div className="grid gap-1">
                         {profile && (
                           <Link
                             to={`/profile/${profile.username}`}
-                            className="flex items-center gap-2.5 rounded-[6px] px-2 py-2.5 text-[14px] text-[#a1a1a1] hover:bg-[#111111] hover:text-white"
+                            className="flex items-center gap-2.5 rounded-md px-2 py-2.5 text-[14px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                           >
                             <User className="size-4" />
                             @{profile.username}
@@ -339,7 +334,7 @@ export function SiteHeader() {
                         )}
                         <Link
                           to="/dashboard"
-                          className="flex items-center gap-2.5 rounded-[6px] px-2 py-2.5 text-[14px] text-[#a1a1a1] hover:bg-[#111111] hover:text-white"
+                          className="flex items-center gap-2.5 rounded-md px-2 py-2.5 text-[14px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                         >
                           <LayoutDashboard className="size-4" />
                           Your ledger
@@ -347,7 +342,7 @@ export function SiteHeader() {
                         {isAdmin && (
                           <Link
                             to="/admin"
-                            className="flex items-center gap-2.5 rounded-[6px] px-2 py-2.5 text-[14px] text-[#a1a1a1] hover:bg-[#111111] hover:text-white"
+                            className="flex items-center gap-2.5 rounded-md px-2 py-2.5 text-[14px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                           >
                             <Shield className="size-4" />
                             Moderation
@@ -356,7 +351,7 @@ export function SiteHeader() {
                         <button
                           type="button"
                           onClick={handleSignOut}
-                          className="flex w-full items-center gap-2.5 rounded-[6px] px-2 py-2.5 text-left text-[14px] text-[#e36d6d] hover:bg-[#261515]"
+                          className="flex w-full items-center gap-2.5 rounded-md px-2 py-2.5 text-left text-[14px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                         >
                           <LogOut className="size-4" />
                           Sign out
@@ -365,19 +360,13 @@ export function SiteHeader() {
                     ) : (
                       <Link
                         to={`/auth?returnTo=${encodeURIComponent(location.pathname)}`}
-                        className="flex items-center justify-between py-2.5 text-[14px] text-[#a1a1a1] hover:text-white"
+                        className="flex items-center justify-between rounded-md px-2 py-2.5 text-[14px] font-medium text-foreground hover:bg-secondary"
                       >
                         Sign in to vote and pitch
-                        <ArrowUpRight className="size-4" />
                       </Link>
                     )}
                   </div>
                 </nav>
-
-                <div className="flex items-center justify-between border-t border-[#181818] px-6 py-4 text-[12px] text-[#737373]">
-                  <span className="text-[#4caf78]">W — Build it</span>
-                  <span className="text-[#e36d6d]">L — Leave it</span>
-                </div>
               </SheetContent>
             </Sheet>
           </div>

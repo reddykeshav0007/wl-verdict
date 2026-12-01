@@ -37,18 +37,18 @@ function ProfileSkeleton() {
       aria-hidden="true"
     >
       <div className="h-4 w-32 rounded bg-[#141414]" />
-      <div className="mt-8 flex items-start gap-5">
+      <div className="mt-8 flex items-start gap-5 border-b border-[#181818] pb-8">
         <div className="size-16 rounded-full bg-[#141414]" />
         <div className="flex-1">
           <div className="h-8 w-1/2 rounded bg-[#141414]" />
           <div className="mt-3 h-4 w-40 rounded bg-[#111111]" />
         </div>
       </div>
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 divide-y divide-[#181818] border-b border-[#181818] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {[0, 1, 2, 3].map((item) => (
           <div
             key={item}
-            className="rounded-[8px] border border-[#222222] bg-[#080808] p-5"
+            className="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0"
           >
             <div className="h-3 w-20 rounded bg-[#141414]" />
             <div className="mt-3 h-7 w-14 rounded bg-[#141414]" />
@@ -110,8 +110,8 @@ export default function Profile() {
   if (data === null) {
     return (
       <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8">
-        <p className="font-mono text-[13px] text-[#737373]">404</p>
-        <h1 className="mt-3 max-w-xl text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em] text-white">
+        <p className="text-[13px] font-medium tabular-nums text-[#737373]">404</p>
+        <h1 className="mt-3 max-w-xl text-[clamp(2rem,4.5vw,3.1rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-white">
           No member goes by @{username}.
         </h1>
         <p className="mt-3 max-w-md text-[15px] text-[#a1a1a1]">
@@ -133,15 +133,7 @@ export default function Profile() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8 sm:py-12">
-      <div className="flex items-center gap-2 text-[12px] text-[#737373]">
-        <Link to="/" className="transition-colors hover:text-white">
-          W/L
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-[#a1a1a1]">@{profile.username}</span>
-      </div>
-
-      <header className="mt-7 flex flex-col justify-between gap-6 border-b border-[#181818] pb-8 lg:flex-row lg:items-start">
+      <header className="flex flex-col justify-between gap-6 border-b border-[#181818] pb-8 lg:flex-row lg:items-start">
         <div className="flex items-start gap-5">
           <UserAvatar
             name={profile.displayName}
@@ -149,14 +141,14 @@ export default function Profile() {
             size="lg"
           />
           <div>
-            <h1 className="text-[clamp(1.75rem,4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-white">
+            <h1 className="text-[clamp(1.75rem,3.8vw,2.65rem)] font-semibold leading-[1.1] tracking-[-0.024em] text-white">
               {profile.displayName}
             </h1>
             <p className="mt-1 text-[14px] text-[#737373]">
               @{profile.username} · Joined {formatDate(profile._creationTime)}
             </p>
             {profile.bio && (
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#a1a1a1]">
+              <p className="mt-3 max-w-xl text-[15px] leading-[1.6] text-[#a1a1a1]">
                 {profile.bio}
               </p>
             )}
@@ -166,7 +158,7 @@ export default function Profile() {
         {isOwner ? (
           <div className="flex flex-wrap gap-2.5">
             <Button asChild size="sm">
-              <Link to="/submit">Pitch an idea</Link>
+              <Link to="/submit">Submit idea</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
               <Link to="/dashboard#profile">Edit profile</Link>
@@ -183,7 +175,7 @@ export default function Profile() {
         ) : null}
       </header>
 
-      <div className="mt-6 grid grid-cols-2 divide-y divide-[#181818] rounded-[8px] border border-[#222222] bg-[#080808] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-[#181818] border-b border-[#181818] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {[
           { label: "Ideas", value: formatCount(stats.ideas) },
           { label: "Votes received", value: formatCount(stats.votesReceived) },
@@ -192,11 +184,14 @@ export default function Profile() {
             value:
               stats.votesReceived === 0 ? "—" : `${split.w}% / ${split.l}%`,
           },
-          { label: "Verdicts cast", value: formatCount(stats.votesCast) },
+          { label: "Votes cast", value: formatCount(stats.votesCast) },
         ].map((item) => (
-          <div key={item.label} className="p-5">
+          <div
+            key={item.label}
+            className="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0"
+          >
             <p className="text-[12px] text-[#737373]">{item.label}</p>
-            <p className="mt-2 font-mono text-[24px] font-semibold leading-none tracking-[-0.02em] text-white tabular-nums">
+            <p className="mt-2 font-display text-[24px] font-medium leading-none tracking-[-0.02em] text-white tabular-nums">
               {item.value}
             </p>
           </div>
@@ -207,35 +202,35 @@ export default function Profile() {
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#181818] pb-3.5">
           <h2
             id="profile-ideas-heading"
-            className="text-[22px] font-semibold tracking-[-0.025em] text-white"
+            className="text-[22px] font-semibold tracking-[-0.02em] text-white"
           >
-            Pitched ideas
+            Ideas
           </h2>
-          <span className="font-mono text-[12px] tabular-nums text-[#737373]">
+          <span className="text-[12px] tabular-nums text-[#737373]">
             {formatCount(ideas.length)}{" "}
             {ideas.length === 1 ? "idea" : "ideas"}
           </span>
         </div>
 
-        <div className="mt-5">
+        <div>
           {ideas.length === 0 ? (
-            <div className="rounded-[8px] border border-[#222222] bg-[#080808] px-6 py-14 text-center">
-              <p className="text-[18px] font-semibold text-white">
-                No published ideas yet.
+            <div className="border-b border-[#181818] py-14 text-center">
+              <p className="text-[17px] font-medium tracking-[-0.015em] text-white">
+                No ideas yet.
               </p>
               <p className="mx-auto mt-2 max-w-xs text-[14px] text-[#737373]">
                 {isOwner
-                  ? "Your ideas will appear here the moment you pitch one."
-                  : `@${profile.username} has not pitched an idea yet.`}
+                  ? "Ideas you submit appear here."
+                  : `@${profile.username} has not submitted any ideas yet.`}
               </p>
               {isOwner && (
                 <Button asChild size="sm" className="mt-5">
-                  <Link to="/submit">Pitch your first idea</Link>
+                  <Link to="/submit">Submit your first idea</Link>
                 </Button>
               )}
             </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-[#181818] border-b border-[#181818]">
               {ideas.map((idea) => (
                 <li key={idea._id}>
                   <IdeaCard

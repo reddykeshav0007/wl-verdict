@@ -2,7 +2,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useMyVotes } from "@/hooks/use-my-votes";
 import { apiJson, notifyLedgerChanged } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { motion, useReducedMotion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -28,7 +27,6 @@ export function VoteButtons({
   const { voteFor } = useMyVotes();
   const navigate = useNavigate();
   const location = useLocation();
-  const reduceMotion = useReducedMotion();
   const [pending, setPending] = useState<VoteType | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
@@ -69,14 +67,14 @@ export function VoteButtons({
     const selected = current === type;
     if (selected) {
       return type === "W"
-        ? "border-[#4caf78]/70 bg-[#102219] text-[#4caf78]"
-        : "border-[#e36d6d]/70 bg-[#261515] text-[#e36d6d]";
+        ? "border-win bg-win text-white"
+        : "border-lose bg-lose text-white";
     }
     return cn(
-      "border-[#222222] bg-black text-[#a1a1a1] hover:bg-[#111111]",
+      "border border-border bg-background text-muted-foreground",
       type === "W"
-        ? "hover:border-[#4caf78]/50 hover:text-[#4caf78]"
-        : "hover:border-[#e36d6d]/50 hover:text-[#e36d6d]",
+        ? "hover:border-win-border hover:bg-win-soft hover:text-win"
+        : "hover:border-lose-border hover:bg-lose-soft hover:text-lose",
     );
   };
 
@@ -90,20 +88,21 @@ export function VoteButtons({
       role="group"
       aria-label="Cast your verdict"
     >
-      <motion.button
+      <button
         type="button"
-        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => vote("W")}
         aria-pressed={current === "W"}
-        aria-label="Vote W — Build it"
-        title="Vote W — Build it"
+        aria-label="Vote W — It's a W"
+        title="Vote W — build it"
         disabled={pending !== null}
         className={cn(
-          "inline-flex items-center justify-center rounded-[6px] border font-medium transition-colors duration-150 disabled:opacity-50",
+          "inline-flex items-center justify-center rounded-md font-medium transition-colors duration-150 disabled:opacity-60",
           compact
-            ? "h-9 min-w-[42px] px-2.5 text-[13px] font-semibold sm:h-8 sm:min-w-[38px]"
-            : "h-11 gap-2 px-4 text-[13px]",
-          layout === "stack" && !compact && "w-full justify-between px-4",
+            ? "h-9 min-w-[40px] px-2.5 text-[13px] font-semibold sm:h-8 sm:min-w-[36px]"
+            : "h-10 gap-2 px-4 text-[13.5px]",
+          layout === "stack" &&
+            !compact &&
+            "h-10 w-full justify-between px-4 text-[13.5px]",
           buttonClass("W"),
         )}
       >
@@ -111,31 +110,30 @@ export function VoteButtons({
           {pending === "W" ? (
             <Loader2 className="size-3.5 animate-spin" />
           ) : (
-            <span className="font-semibold tracking-[-0.01em]">W</span>
+            <span className="font-semibold">W</span>
           )}
-          {!compact && <span className="font-normal text-inherit/80">Build it</span>}
+          {!compact && <span>Build it</span>}
         </span>
         {!compact && layout === "stack" && (
-          <span className="font-mono text-[11px] opacity-60">
-            {current === "W" ? "Selected" : "Vote W"}
-          </span>
+          <span className="text-[12px] opacity-70">It&apos;s a W</span>
         )}
-      </motion.button>
+      </button>
 
-      <motion.button
+      <button
         type="button"
-        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => vote("L")}
         aria-pressed={current === "L"}
-        aria-label="Vote L — Leave it"
-        title="Vote L — Leave it"
+        aria-label="Vote L — It's an L"
+        title="Vote L — leave it"
         disabled={pending !== null}
         className={cn(
-          "inline-flex items-center justify-center rounded-[6px] border font-medium transition-colors duration-150 disabled:opacity-50",
+          "inline-flex items-center justify-center rounded-md font-medium transition-colors duration-150 disabled:opacity-60",
           compact
-            ? "h-9 min-w-[42px] px-2.5 text-[13px] font-semibold sm:h-8 sm:min-w-[38px]"
-            : "h-11 gap-2 px-4 text-[13px]",
-          layout === "stack" && !compact && "w-full justify-between px-4",
+            ? "h-9 min-w-[40px] px-2.5 text-[13px] font-semibold sm:h-8 sm:min-w-[36px]"
+            : "h-10 gap-2 px-4 text-[13.5px]",
+          layout === "stack" &&
+            !compact &&
+            "h-10 w-full justify-between px-4 text-[13.5px]",
           buttonClass("L"),
         )}
       >
@@ -143,16 +141,14 @@ export function VoteButtons({
           {pending === "L" ? (
             <Loader2 className="size-3.5 animate-spin" />
           ) : (
-            <span className="font-semibold tracking-[-0.01em]">L</span>
+            <span className="font-semibold">L</span>
           )}
-          {!compact && <span className="font-normal text-inherit/80">Leave it</span>}
+          {!compact && <span>Leave it</span>}
         </span>
         {!compact && layout === "stack" && (
-          <span className="font-mono text-[11px] opacity-60">
-            {current === "L" ? "Selected" : "Vote L"}
-          </span>
+          <span className="text-[12px] opacity-70">It&apos;s an L</span>
         )}
-      </motion.button>
+      </button>
 
       <span className="sr-only" aria-live="polite">
         {announcement}

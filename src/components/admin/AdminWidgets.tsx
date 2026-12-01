@@ -15,11 +15,11 @@ export function StatusMark({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-[11px] font-medium capitalize tracking-[0.01em]",
-        tone === "win" && "border-[#4caf78]/35 bg-[#102219] text-[#4caf78]",
-        tone === "lose" && "border-[#e36d6d]/35 bg-[#261515] text-[#e36d6d]",
-        tone === "ochre" && "border-[#d4a359]/35 bg-[#261e12] text-[#d4a359]",
-        tone === "neutral" && "border-[#222222] bg-[#111111] text-[#a1a1a1]",
+        "inline-flex shrink-0 items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium capitalize",
+        tone === "win" && "border-win-border bg-win-soft text-win",
+        tone === "lose" && "border-lose-border bg-lose-soft text-lose",
+        tone === "ochre" && "border-ochre/25 bg-ochre-soft text-ochre",
+        tone === "neutral" && "border-border bg-surface-subtle text-muted-foreground",
       )}
     >
       {children}
@@ -37,19 +37,19 @@ export function SectionErrorState({
   return (
     <div
       role="alert"
-      className="my-5 flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-[#e36d6d]/35 bg-[#261515]/70 px-4 py-4 text-[13px]"
+      className="my-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-lose-border bg-lose-soft px-4 py-3.5 text-[13px]"
     >
       <div className="flex items-start gap-2.5">
-        <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#e36d6d]" />
+        <AlertCircle className="mt-0.5 size-4 shrink-0 text-lose" />
         <div>
-          <p className="font-semibold text-white">Unable to load records</p>
-          <p className="mt-0.5 text-[12.5px] text-[#a1a1a1]">{message}</p>
+          <p className="font-medium text-foreground">Unable to load records</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{message}</p>
         </div>
       </div>
       <Button
         variant="outline"
         size="sm"
-        className="h-9 gap-1.5 px-3"
+        className="h-8 gap-1.5 bg-background px-3"
         onClick={onRetry}
       >
         <RefreshCw className="size-3.5" />
@@ -61,20 +61,14 @@ export function SectionErrorState({
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div
-      className="mt-4 divide-y divide-[#181818] overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808]"
-      aria-busy="true"
-    >
+    <div className="divide-y divide-border border-b border-border" aria-busy="true">
       {Array.from({ length: rows }).map((_, idx) => (
-        <div
-          key={idx}
-          className="flex items-center justify-between gap-4 px-5 py-4"
-        >
+        <div key={idx} className="flex items-center justify-between gap-4 py-4">
           <div className="space-y-2">
-            <div className="h-3.5 w-48 rounded bg-[#141414]" />
-            <div className="h-2.5 w-32 rounded bg-[#111111]" />
+            <div className="h-3.5 w-48 animate-pulse rounded bg-muted" />
+            <div className="h-3 w-32 animate-pulse rounded bg-muted/70" />
           </div>
-          <div className="h-7 w-24 rounded bg-[#141414]" />
+          <div className="h-8 w-24 animate-pulse rounded-md bg-muted/70" />
         </div>
       ))}
     </div>
@@ -91,11 +85,11 @@ export function EmptyQueueState({
   action?: ReactNode;
 }) {
   return (
-    <div className="mt-4 rounded-[8px] border border-[#222222] bg-[#080808] px-6 py-14 text-center">
-      <p className="text-[18px] font-semibold tracking-[-0.02em] text-white">
+    <div className="border-b border-border py-14 text-center">
+      <p className="text-[16px] font-medium tracking-[-0.015em] text-foreground">
         {title}
       </p>
-      <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-[#737373]">
+      <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
         {description}
       </p>
       {action && <div className="mt-5 flex justify-center">{action}</div>}
@@ -118,11 +112,11 @@ export function PaginationBar({
   const end = Math.min(pagination.page * pagination.limit, pagination.total);
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#222222] bg-[#080808] px-4 py-3 text-[12.5px] text-[#737373]">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3.5 text-[12.5px] text-muted-foreground">
       <span className="tabular-nums">
-        Showing <strong className="font-medium text-white">{formatCount(start)}</strong>
-        –<strong className="font-medium text-white">{formatCount(end)}</strong> of{" "}
-        <strong className="font-medium text-white">
+        Showing <strong className="font-medium text-foreground">{formatCount(start)}</strong>
+        –<strong className="font-medium text-foreground">{formatCount(end)}</strong> of{" "}
+        <strong className="font-medium text-foreground">
           {formatCount(pagination.total)}
         </strong>
       </span>
@@ -137,7 +131,7 @@ export function PaginationBar({
           <ChevronLeft className="size-3.5" />
           Prev
         </Button>
-        <span className="px-2.5 font-mono text-[12px] tabular-nums text-white">
+        <span className="px-2 text-[12px] tabular-nums text-foreground">
           {pagination.page} / {pagination.totalPages}
         </span>
         <Button

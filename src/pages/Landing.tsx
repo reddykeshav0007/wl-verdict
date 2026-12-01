@@ -6,12 +6,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { apiJson, LEDGER_CHANGED_EVENT } from "@/lib/api";
 import { formatCount } from "@/lib/format";
 import { usePageMeta } from "@/lib/seo";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const DESKS = [
+  { to: "/trending", title: "Trending" },
+  { to: "/new", title: "New" },
+  { to: "/featured", title: "Featured" },
+  { to: "/top-w", title: "Top W" },
+  { to: "/top-l", title: "Top L" },
+];
 
 function Stat({
   value,
@@ -23,15 +28,15 @@ function Stat({
   loading: boolean;
 }) {
   return (
-    <div className="px-6 py-6 sm:py-7">
+    <div className="border-t border-border pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0">
       {loading ? (
-        <div className="h-9 w-16 rounded bg-[#141414]" />
+        <div className="h-9 w-16 animate-pulse rounded bg-muted" />
       ) : (
-        <p className="font-mono text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
+        <p className="text-[clamp(2rem,3.6vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] text-foreground tabular-nums">
           {formatCount(value)}
         </p>
       )}
-      <p className="mt-2.5 text-[13px] text-[#737373]">{label}</p>
+      <p className="mt-2 text-[13px] text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -51,9 +56,9 @@ export default function Landing() {
   const [featured, setFeatured] = useState<IdeaListItem[] | undefined>(
     undefined,
   );
-  const reduceMotion = useReducedMotion();
   const pitchHref = isAuthenticated ? "/submit" : "/auth?returnTo=%2Fsubmit";
   const featuredIdea = featured?.[0];
+  const emptyLedger = stats !== undefined && stats.ideas === 0;
 
   useEffect(() => {
     let active = true;
@@ -87,183 +92,177 @@ export default function Landing() {
     };
   }, []);
 
-  const reveal = (delay = 0) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 12 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: "-50px" },
-          transition: { duration: 0.45, delay, ease: EASE },
-        };
-
   return (
-    <div className="bg-black text-white">
+    <>
       {/* Hero */}
-      <section className="border-b border-[#181818]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+      <section className="border-b border-border bg-background">
+        <div className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,0.85fr)] lg:gap-16">
             <div>
-              <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-                Startup idea verdicts
-              </p>
-
-              <h1 className="mt-4 text-[clamp(2.75rem,6.5vw,4.75rem)] font-bold leading-[1.03] tracking-[-0.04em] text-white">
-                Every idea gets a verdict.
+              <h1 className="text-[clamp(2.85rem,6.5vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-foreground">
+                Every idea
+                <br />
+                gets a verdict.
               </h1>
 
-              <p className="mt-5 max-w-xl text-[18px] font-medium leading-snug tracking-[-0.015em] text-[#e5e5e5] sm:text-[21px]">
-                Pitch it. Let the internet decide.
-              </p>
-
-              <p className="mt-3 max-w-lg text-[15px] leading-[1.65] text-[#a1a1a1]">
-                No deck. No gatekeepers. Share a startup idea, make the case,
-                and see whether the community votes W to build it or L to leave
-                it.
+              <p className="mt-6 max-w-lg text-[17px] leading-[1.6] text-muted-foreground sm:text-[19px]">
+                Pitch a startup idea in two minutes. Builders, sceptics, and
+                strangers vote{" "}
+                <span className="font-semibold text-win">W</span> or{" "}
+                <span className="font-semibold text-lose">L</span> and debate
+                whether it should exist.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
-                  <Link to={pitchHref}>Pitch Your Idea</Link>
+                <Button asChild size="lg" className="h-11 px-5">
+                  <Link to={pitchHref}>Pitch your idea</Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-11 gap-1.5 px-5"
+                >
                   <Link to="/trending">
-                    Explore Ideas
+                    Explore ideas
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
               </div>
+
+              <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-border pt-5 text-[13px] text-muted-foreground">
+                <span>
+                  <strong className="font-semibold text-win">W</strong> — Worth
+                  building
+                </span>
+                <span>
+                  <strong className="font-semibold text-lose">L</strong> — Leave
+                  it
+                </span>
+                <span className="hidden sm:inline">One active vote each</span>
+              </div>
             </div>
 
-            {/* Minimal Verdict Preview Panel */}
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: EASE }}
-            >
+            {/* Minimal W / L choice visual */}
+            <div>
               <Link
                 to="/trending"
-                className="group block overflow-hidden rounded-[8px] border border-[#222222] bg-[#080808] transition-colors duration-150 hover:border-[#383838]"
+                className="group block overflow-hidden rounded-xl border border-border bg-background transition-colors hover:border-foreground/25"
                 aria-label="Explore live verdicts"
               >
-                <div className="flex items-center justify-between border-b border-[#181818] px-5 py-3 text-[12px] text-[#737373]">
-                  <span>How verdicts work</span>
-                  <ArrowUpRight className="size-3.5 text-[#525252] transition-colors group-hover:text-white" />
-                </div>
-
-                <div className="grid grid-cols-2 divide-x divide-[#181818]">
-                  <div className="bg-[#102219]/60 p-6 transition-colors duration-150 group-hover:bg-[#102219]/85 sm:p-7">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#4caf78]/80">
-                      Build it
-                    </span>
-                    <p className="mt-5 text-[clamp(3.25rem,6vw,4.5rem)] font-bold leading-none tracking-[-0.05em] text-[#4caf78]">
+                <div className="grid grid-cols-2">
+                  <div className="bg-win-soft/70 p-6 transition-colors group-hover:bg-win-soft sm:p-8">
+                    <p className="text-[clamp(3.25rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] text-win">
                       W
                     </p>
-                    <p className="mt-5 text-[13px] font-medium text-white">
-                      It&apos;s a W
+                    <p className="mt-7 text-[15px] font-semibold text-win">
+                      Build it
                     </p>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a1]">
-                      Strong wedge, real problem, worth shipping.
+                    <p className="mt-1 text-[13px] leading-relaxed text-win/80">
+                      Real problem, clear wedge, worth shipping.
                     </p>
                   </div>
 
-                  <div className="bg-[#261515]/60 p-6 transition-colors duration-150 group-hover:bg-[#261515]/85 sm:p-7">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#e36d6d]/80">
-                      Leave it
-                    </span>
-                    <p className="mt-5 text-[clamp(3.25rem,6vw,4.5rem)] font-bold leading-none tracking-[-0.05em] text-[#e36d6d]">
+                  <div className="border-l border-border bg-lose-soft/60 p-6 transition-colors group-hover:bg-lose-soft sm:p-8">
+                    <p className="text-[clamp(3.25rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] text-lose">
                       L
                     </p>
-                    <p className="mt-5 text-[13px] font-medium text-white">
-                      It&apos;s an L
+                    <p className="mt-7 text-[15px] font-semibold text-lose">
+                      Leave it
                     </p>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a1]">
-                      Weak demand, crowded, or better left unbuilt.
+                    <p className="mt-1 text-[13px] leading-relaxed text-lose/80">
+                      Weak demand, crowded market, or flawed premise.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#181818] px-5 py-3 text-[12px] text-[#737373]">
-                  <span>One person. One active vote.</span>
-                  <span className="text-white/80 group-hover:text-white">
-                    See live feed
+                <div className="flex items-center justify-between border-t border-border bg-background px-5 py-3 text-[12.5px] text-muted-foreground">
+                  <span>One person, one active vote</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                    Live verdicts
+                    <ArrowUpRight className="size-3.5" />
                   </span>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Real Community Stats */}
-      <section className="mx-auto w-full max-w-[1200px] px-5 pt-10 sm:px-8">
-        <div className="grid divide-y divide-[#181818] rounded-[8px] border border-[#222222] bg-[#080808] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <Stat
-            value={stats?.ideas ?? 0}
-            label="Ideas pitched"
-            loading={stats === undefined}
-          />
-          <Stat
-            value={stats?.votes ?? 0}
-            label="Verdicts cast"
-            loading={stats === undefined}
-          />
-          <Stat
-            value={stats?.comments ?? 0}
-            label="Comments posted"
-            loading={stats === undefined}
-          />
+      {/* Community numbers */}
+      <section className="border-b border-border bg-surface-subtle">
+        <div className="mx-auto w-full max-w-[1120px] px-5 py-10 sm:px-8 sm:py-12">
+          <div className="grid gap-6 sm:grid-cols-3 sm:gap-0">
+            <div className="sm:pr-8">
+              {stats === undefined ? (
+                <div className="h-9 w-16 animate-pulse rounded bg-muted" />
+              ) : (
+                <p className="text-[clamp(2rem,3.6vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] text-foreground tabular-nums">
+                  {formatCount(stats.ideas)}
+                </p>
+              )}
+              <p className="mt-2 text-[13px] text-muted-foreground">
+                Ideas pitched
+              </p>
+            </div>
+            <Stat
+              value={stats?.votes ?? 0}
+              label="Verdicts cast"
+              loading={stats === undefined}
+            />
+            <Stat
+              value={stats?.comments ?? 0}
+              label="Arguments filed"
+              loading={stats === undefined}
+            />
+          </div>
+
+          {emptyLedger && (
+            <p className="mt-6 max-w-xl text-[13px] text-muted-foreground">
+              Every count reflects real community submissions and votes.
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Featured Spotlight */}
-      <section className="mx-auto w-full max-w-[1200px] px-5 pt-16 sm:px-8 sm:pt-20">
-        <motion.div
-          {...reveal(0)}
-          className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#181818] pb-4"
-        >
-          <div>
-            <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-white sm:text-[32px]">
-              Featured
-            </h2>
-          </div>
+      {/* Featured */}
+      <section className="mx-auto w-full max-w-[1120px] px-5 pb-4 pt-14 sm:px-8 sm:pt-16">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-4">
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-foreground sm:text-[32px]">
+            Featured
+          </h2>
           <Link
             to="/featured"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#a1a1a1] transition-colors hover:text-white"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             All featured
             <ArrowRight className="size-3.5" />
           </Link>
-        </motion.div>
+        </div>
 
         <div className="mt-6">
           {featured === undefined ? (
             <div
-              className="h-64 rounded-[8px] border border-[#222222] bg-[#080808]"
+              className="h-64 animate-pulse rounded-xl bg-muted"
               aria-hidden="true"
             />
           ) : featuredIdea ? (
-            <motion.div {...reveal(0.05)}>
-              <FeaturedIdeaCard idea={featuredIdea} />
-            </motion.div>
+            <FeaturedIdeaCard idea={featuredIdea} />
           ) : (
-            <div className="flex flex-col justify-between gap-6 rounded-[8px] border border-[#222222] bg-[#080808] p-7 sm:flex-row sm:items-center sm:p-9">
+            <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-border bg-surface-subtle px-6 py-8 sm:flex-row sm:items-center sm:px-8">
               <div>
-                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-                  Curated shelf
-                </p>
-                <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-white">
+                <p className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">
                   No featured idea pinned right now.
                 </p>
-                <p className="mt-1.5 max-w-md text-[14px] text-[#a1a1a1]">
-                  Moderators highlight standout pitches here. Browse the live
-                  feed below to vote on recent ideas.
+                <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-muted-foreground">
+                  Featured highlights hand-picked pitches worth reading closely.
+                  Browse the active feed in the meantime.
                 </p>
               </div>
-              <Button asChild variant="outline" className="w-fit shrink-0">
+              <Button asChild variant="outline" className="shrink-0 gap-1.5 bg-background">
                 <Link to="/trending">
                   Browse trending
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
             </div>
@@ -271,82 +270,90 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Main Feed */}
+      {/* Feed */}
       <section id="feed" className="scroll-mt-20">
-        <div className="mx-auto w-full max-w-[1200px] px-5 pt-16 sm:px-8 sm:pt-20">
-          <motion.div
-            {...reveal(0)}
-            className="flex flex-col justify-between gap-4 pb-6 md:flex-row md:items-end"
-          >
+        <div className="mx-auto w-full max-w-[1000px] px-5 py-14 sm:px-8 sm:py-16">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
             <div>
-              <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-white sm:text-[32px]">
+              <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-foreground sm:text-[34px]">
                 What the internet is deciding
               </h2>
-              <p className="mt-2 max-w-xl text-[15px] text-[#a1a1a1]">
-                Read the pitch, cast your vote, and change your verdict if a
-                better argument shows up.
+              <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
+                Read the cases, cast your vote, and change it if someone makes a
+                stronger argument.
               </p>
             </div>
-            <Link
-              to="/trending"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#a1a1a1] transition-colors hover:text-white"
-            >
-              View full ledger
-              <ArrowUpRight className="size-3.5" />
-            </Link>
-          </motion.div>
 
-          <IdeaFeed initialSort="trending" pageSize={6} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground">
+              {DESKS.map((desk) => (
+                <Link
+                  key={desk.to}
+                  to={desk.to}
+                  className="transition-colors hover:text-foreground"
+                >
+                  {desk.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-2">
+            <IdeaFeed initialSort="trending" pageSize={6} />
+          </div>
         </div>
       </section>
 
-      {/* Simple Process */}
-      <section className="mx-auto w-full max-w-[1200px] px-5 pt-20 sm:px-8 sm:pt-24">
-        <div className="rounded-[8px] border border-[#222222] bg-[#080808] p-7 sm:p-10">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+      {/* How it works */}
+      <section className="border-t border-border bg-surface-subtle">
+        <div className="mx-auto w-full max-w-[1120px] px-5 py-16 sm:px-8 sm:py-20">
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
-              <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#737373]">
-                How it works
-              </p>
-              <h2 className="mt-3 text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] text-white sm:text-[34px]">
+              <h2 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground sm:text-[34px]">
                 Pitch it. Vote it. Live with it.
               </h2>
-              <p className="mt-3 max-w-sm text-[14.5px] leading-relaxed text-[#a1a1a1]">
-                W/L strips away pitch theater. Put the core argument in front of
-                builders and skeptics and see where the split lands.
+              <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+                W/L is a public argument about what deserves to exist — stripped
+                of pitch theatre.
               </p>
+              <Link
+                to={pitchHref}
+                className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-foreground transition-colors hover:text-muted-foreground"
+              >
+                Put your idea up
+                <ArrowUpRight className="size-4" />
+              </Link>
             </div>
 
-            <div className="divide-y divide-[#181818]">
+            <div className="divide-y divide-border">
               {[
                 {
                   number: "01",
                   title: "Pitch the case",
-                  body: "A clear title, a short pitch, and the full argument. Published in two minutes without slides.",
+                  body: "A title, a short pitch, and the full reasoning. Two minutes, no deck required.",
                 },
                 {
                   number: "02",
-                  title: "Cast W or L",
+                  title: "The community votes",
                   body: "W means build it. L means leave it. One active vote per person, editable anytime.",
                 },
                 {
                   number: "03",
-                  title: "Watch the verdict form",
-                  body: "Vote splits update live as discussion tests the reasoning.",
+                  title: "The verdict stands",
+                  body: "Percentages update in real time while comments test the core assumptions.",
                 },
               ].map((step) => (
                 <div
                   key={step.number}
-                  className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-4 py-5 first:pt-0 last:pb-0"
+                  className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 py-6 first:pt-0 last:pb-0 sm:gap-6"
                 >
-                  <span className="font-mono text-[12px] font-medium tabular-nums text-[#525252]">
+                  <span className="text-[13px] font-medium tabular-nums text-muted-foreground">
                     {step.number}
                   </span>
                   <div>
-                    <h3 className="text-[17px] font-semibold text-white">
+                    <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">
                       {step.title}
                     </h3>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-[#a1a1a1]">
+                    <p className="mt-1.5 max-w-md text-[14.5px] leading-relaxed text-muted-foreground">
                       {step.body}
                     </p>
                   </div>
@@ -358,26 +365,34 @@ export default function Landing() {
       </section>
 
       {/* Closing CTA */}
-      <section className="mx-auto w-full max-w-[1200px] px-5 pt-20 sm:px-8 sm:pt-24">
-        <div className="rounded-[8px] border border-[#222222] bg-[#080808] px-6 py-12 text-center sm:px-10 sm:py-16">
-          <h2 className="mx-auto max-w-xl text-[30px] font-bold leading-[1.1] tracking-[-0.03em] text-white sm:text-[42px]">
-            Think you have a{" "}
-            <span className="text-[#4caf78]">W</span> in you?
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-[#a1a1a1]">
-            Put the idea up for judgment. Get an honest signal before you spend
-            months building.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
-              <Link to={pitchHref}>Pitch Your Idea</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/new">Explore New Ideas</Link>
-            </Button>
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto w-full max-w-[1120px] px-5 py-16 sm:px-8 sm:py-20">
+          <div className="max-w-xl">
+            <h2 className="text-[clamp(2.1rem,4.5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground">
+              Think you have a <span className="text-win">W</span> in you?
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-muted-foreground">
+              Put your idea up for honest judgment from builders and sceptics.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="h-11 px-5">
+                <Link to={pitchHref}>Pitch your idea</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-11 gap-1.5 px-5"
+              >
+                <Link to="/new">
+                  Browse newest
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

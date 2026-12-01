@@ -1,20 +1,23 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Crisp typographic W/L wordmark. Pure white letters separated by a quiet slash.
+ * The W/L wordmark. Clean, balanced proportions with the slash carrying a
+ * restrained architectural weight between W and L.
  */
 export function Brand({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex select-none items-baseline font-display font-bold leading-none tracking-[-0.06em] text-white",
+        "inline-flex select-none items-baseline font-display font-semibold leading-none tracking-[-0.04em] text-foreground",
         className,
       )}
       aria-hidden="true"
     >
-      <span>W</span>
-      <span className="mx-[0.04em] font-normal text-[#737373]">/</span>
-      <span>L</span>
+      <span className="text-win">W</span>
+      <span className="mx-[0.06em] font-normal text-muted-foreground/50">
+        /
+      </span>
+      <span className="text-lose">L</span>
     </span>
   );
 }
@@ -22,7 +25,7 @@ export function Brand({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <Brand className="text-[20px]" />
+      <Brand className="text-[19px]" />
       <span className="sr-only">W/L</span>
     </span>
   );
